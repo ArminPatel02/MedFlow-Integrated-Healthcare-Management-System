@@ -13,7 +13,7 @@ import {
   Home, 
   Package, 
   LogOut,
-  Flask,
+  FlaskConical,
   Pill
 } from "lucide-react";
 
@@ -71,7 +71,7 @@ export const Sidebar = ({ className }: SidebarProps) => {
       case "lab_head":
       case "lab_employee":
         return [
-          { href: "/lab-dashboard", icon: Flask, label: "Lab Dashboard" },
+          { href: "/lab-dashboard", icon: FlaskConical, label: "Lab Dashboard" },
           { href: "/test-requests", icon: Package, label: "Test Requests" },
           { href: "/reports", icon: FileText, label: "Reports" },
           { href: "/profile", icon: User, label: "Profile" },
