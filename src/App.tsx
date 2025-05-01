@@ -14,6 +14,18 @@ import Dashboard from "./pages/dashboard/Dashboard";
 import LabDashboard from "./pages/dashboard/LabDashboard";
 import PharmacyDashboard from "./pages/dashboard/PharmacyDashboard";
 import NotFound from "./pages/NotFound";
+import MedicalRecords from "./pages/dashboard/MedicalRecords";
+import FindDoctors from "./pages/dashboard/FindDoctors";
+import Appointments from "./pages/dashboard/Appointments";
+import UserProfile from "./pages/dashboard/UserProfile";
+import FindPatients from "./pages/dashboard/FindPatients";
+import Prescriptions from "./pages/dashboard/Prescriptions";
+import TestRequests from "./pages/dashboard/TestRequests";
+import Reports from "./pages/dashboard/Reports";
+import Inventory from "./pages/dashboard/Inventory";
+import PendingApprovals from "./pages/dashboard/PendingApprovals";
+import AllUsers from "./pages/dashboard/AllUsers";
+import Settings from "./pages/dashboard/Settings";
 
 const queryClient = new QueryClient();
 
@@ -36,16 +48,18 @@ const App = () => (
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/lab-dashboard" element={<LabDashboard />} />
               <Route path="/pharmacy-dashboard" element={<PharmacyDashboard />} />
-              <Route path="/records" element={<Navigate to="/dashboard" />} />
-              <Route path="/doctors" element={<Navigate to="/dashboard" />} />
-              <Route path="/appointments" element={<Navigate to="/dashboard" />} />
-              <Route path="/profile" element={<Navigate to="/dashboard" />} />
-              <Route path="/patients" element={<Navigate to="/dashboard" />} />
-              <Route path="/prescriptions" element={<Navigate to="/dashboard" />} />
-              <Route path="/test-requests" element={<Navigate to="/dashboard" />} />
-              <Route path="/reports" element={<Navigate to="/dashboard" />} />
-              <Route path="/inventory" element={<Navigate to="/dashboard" />} />
-              {/* Add more dashboard routes as needed */}
+              <Route path="/records" element={<MedicalRecords />} />
+              <Route path="/doctors" element={<FindDoctors />} />
+              <Route path="/appointments" element={<Appointments />} />
+              <Route path="/profile" element={<UserProfile />} />
+              <Route path="/patients" element={<FindPatients />} />
+              <Route path="/prescriptions" element={<Prescriptions />} />
+              <Route path="/test-requests" element={<TestRequests />} />
+              <Route path="/reports" element={<Reports />} />
+              <Route path="/inventory" element={<Inventory />} />
+              <Route path="/approvals" element={<PendingApprovals />} />
+              <Route path="/users" element={<AllUsers />} />
+              <Route path="/settings" element={<Settings />} />
             </Route>
             
             {/* 404 Page */}
