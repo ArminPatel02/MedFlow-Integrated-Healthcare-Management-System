@@ -43,7 +43,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     // Check for saved user in localStorage (simulating persistence)
     const savedUser = localStorage.getItem("user");
     if (savedUser) {
-      setUser(JSON.parse(savedUser));
+      try {
+        setUser(JSON.parse(savedUser));
+      } catch (error) {
+        console.error("Error parsing saved user:", error);
+        localStorage.removeItem("user"); // Clear invalid data
+      }
     }
     setLoading(false);
   }, []);
@@ -90,8 +95,22 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const register = async (userDetails: Partial<User>, role: UserRole): Promise<boolean> => {
     // Simulate API call with delay
     setLoading(true);
+    console.log("Registering user with details:", userDetails, "and role:", role);
+    
     return new Promise((resolve) => {
       setTimeout(() => {
+        // Check if phone number is already registered
+        if (userDetails.phone && mockUsers.some(user => user.phone === userDetails.phone)) {
+          toast({
+            title: "Registration failed",
+            description: "Phone number is already registered",
+            variant: "destructive",
+          });
+          setLoading(false);
+          resolve(false);
+          return;
+        }
+        
         // Generate a unique ID based on the role
         const rolePrefix = role === "patient" ? "PT" : 
                           role === "doctor" ? "DR" :

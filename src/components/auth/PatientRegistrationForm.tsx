@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,6 +9,7 @@ import { toast } from "@/components/ui/use-toast";
 
 const PatientRegistrationForm = () => {
   const { register } = useAuth();
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     name: "",
     phone: "",
@@ -16,6 +18,7 @@ const PatientRegistrationForm = () => {
     gender: "",
   });
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -24,15 +27,33 @@ const PatientRegistrationForm = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError("");
     setIsLoading(true);
     
+    // Basic validation
+    if (!formData.name || !formData.phone || !formData.dateOfBirth || !formData.gender) {
+      setError("Please fill in all required fields");
+      setIsLoading(false);
+      return;
+    }
+    
     try {
-      await register({
+      const success = await register({
         name: formData.name,
         phone: formData.phone,
         email: formData.email
       }, "patient");
+      
+      if (success) {
+        // For patients, they are auto-logged in after registration
+        toast({
+          title: "Registration successful",
+          description: `Welcome to our healthcare platform, ${formData.name}!`,
+        });
+        navigate("/dashboard"); // Redirect to dashboard
+      }
     } catch (error) {
+      setError("Registration failed. Please try again.");
       toast({
         title: "Registration failed",
         description: "There was a problem with your registration",
@@ -45,6 +66,12 @@ const PatientRegistrationForm = () => {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
+      {error && (
+        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded text-sm">
+          {error}
+        </div>
+      )}
+      
       <div className="space-y-3">
         <div className="space-y-2">
           <Label htmlFor="name">Full Name</Label>

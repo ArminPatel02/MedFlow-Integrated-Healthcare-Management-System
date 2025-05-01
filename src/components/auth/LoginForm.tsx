@@ -1,22 +1,27 @@
 
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const LoginForm = () => {
   const { login } = useAuth();
+  const navigate = useNavigate();
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
   const [isOtpSent, setIsOtpSent] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const handleSendOtp = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError("");
+    
     if (!phone || phone.length < 10) {
+      setError("Please enter a valid phone number");
       return;
     }
     
@@ -30,14 +35,26 @@ const LoginForm = () => {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError("");
+    
     if (!phone || !otp) {
+      setError("Phone number and OTP are required");
       return;
     }
     
     setIsLoading(true);
-    const success = await login(phone, otp);
-    
-    if (!success) {
+    try {
+      const success = await login(phone, otp);
+      
+      if (success) {
+        // Successfully logged in, navigate to dashboard
+        navigate("/dashboard");
+      } else {
+        setError("Invalid credentials. Please try again.");
+        setIsLoading(false);
+      }
+    } catch (err) {
+      setError("An error occurred during login");
       setIsLoading(false);
     }
   };
@@ -51,6 +68,12 @@ const LoginForm = () => {
         </CardDescription>
       </CardHeader>
       <CardContent>
+        {error && (
+          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded mb-4 text-sm">
+            {error}
+          </div>
+        )}
+        
         {!isOtpSent ? (
           <form onSubmit={handleSendOtp}>
             <div className="space-y-4">
