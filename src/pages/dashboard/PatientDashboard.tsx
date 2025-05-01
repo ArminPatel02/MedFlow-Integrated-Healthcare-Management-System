@@ -1,8 +1,9 @@
+
 import { useAuth } from "@/contexts/AuthContext";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
-import { Calendar, Clock, FileText, User, FileMedical, Medkit } from "lucide-react";
+import { Calendar, Clock, FileText, User, FileSearch, Package } from "lucide-react";
 
 // Mock data
 const recentRecords = [
@@ -96,7 +97,7 @@ const PatientDashboard = () => {
                     <div className="flex items-center">
                       {record.type === "Prescription" ? (
                         <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center mr-3">
-                          <FileMedical className="h-5 w-5 text-blue-600" />
+                          <FileSearch className="h-5 w-5 text-blue-600" />
                         </div>
                       ) : record.type === "Lab Report" ? (
                         <div className="w-10 h-10 rounded-full bg-yellow-100 flex items-center justify-center mr-3">
@@ -104,7 +105,7 @@ const PatientDashboard = () => {
                         </div>
                       ) : (
                         <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center mr-3">
-                          <Medkit className="h-5 w-5 text-red-600" />
+                          <Package className="h-5 w-5 text-red-600" />
                         </div>
                       )}
                       <div>
@@ -178,7 +179,7 @@ const PatientDashboard = () => {
             <CardContent>
               <div className="flex items-center justify-center py-12">
                 <div className="text-center">
-                  <Medkit className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                  <Package className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
                   <h3 className="text-lg font-medium">No active medications</h3>
                   <p className="text-muted-foreground mt-1 max-w-sm">
                     You don't have any currently prescribed medications to display.

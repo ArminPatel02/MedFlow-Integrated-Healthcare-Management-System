@@ -5,12 +5,12 @@ import { cn } from "@/lib/utils";
 import { 
   User, 
   FileText, 
-  FileMedical, 
+  FileSearch, 
   Search, 
   Calendar, 
   Settings, 
   Home, 
-  Medkit, 
+  Package, 
   Mail, 
   LogOut 
 } from "lucide-react";
@@ -53,7 +53,7 @@ export const Sidebar = ({ className }: SidebarProps) => {
       case "patient":
         return [
           { href: "/dashboard", icon: Home, label: "Dashboard" },
-          { href: "/records", icon: FileMedical, label: "Medical Records" },
+          { href: "/records", icon: FileText, label: "Medical Records" },
           { href: "/doctors", icon: User, label: "Find Doctors" },
           { href: "/appointments", icon: Calendar, label: "Appointments" },
           { href: "/profile", icon: User, label: "Profile" },
@@ -70,14 +70,14 @@ export const Sidebar = ({ className }: SidebarProps) => {
       case "lab_employee":
         return [
           { href: "/dashboard", icon: Home, label: "Dashboard" },
-          { href: "/test-requests", icon: Medkit, label: "Test Requests" },
+          { href: "/test-requests", icon: Package, label: "Test Requests" },
           { href: "/reports", icon: FileText, label: "Reports" },
           { href: "/profile", icon: User, label: "Profile" },
         ];
       case "pharmacy":
         return [
           { href: "/dashboard", icon: Home, label: "Dashboard" },
-          { href: "/prescriptions", icon: FileMedical, label: "Prescriptions" },
+          { href: "/prescriptions", icon: FileText, label: "Prescriptions" },
           { href: "/inventory", icon: FileText, label: "Inventory" },
           { href: "/profile", icon: User, label: "Profile" },
         ];

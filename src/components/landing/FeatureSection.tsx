@@ -1,6 +1,6 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { User, Prescription, Report, Search, Calendar, Settings } from "lucide-react";
+import { User, FileText, FileSearch, Search, Calendar, Settings } from "lucide-react";
 
 const features = [
   {
@@ -9,12 +9,12 @@ const features = [
     description: "Access your medical records across all healthcare providers with a single ID"
   },
   {
-    icon: Prescription,
+    icon: FileText,
     title: "Digital Prescriptions",
     description: "Doctors can create and sign digital prescriptions with secure stylus support"
   },
   {
-    icon: Report,
+    icon: FileSearch,
     title: "Lab Reports",
     description: "Receive and access laboratory reports digitally through the platform"
   },
