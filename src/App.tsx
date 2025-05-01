@@ -11,6 +11,8 @@ import Register from "./pages/Register";
 import PendingApproval from "./pages/PendingApproval";
 import DashboardLayout from "./components/dashboard/DashboardLayout";
 import Dashboard from "./pages/dashboard/Dashboard";
+import LabDashboard from "./pages/dashboard/LabDashboard";
+import PharmacyDashboard from "./pages/dashboard/PharmacyDashboard";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
