@@ -1,9 +1,8 @@
-
 import { useAuth } from "@/contexts/AuthContext";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
-import { Calendar, Clock, File, User, Prescription, Lab, Pharmacy } from "lucide-react";
+import { Calendar, Clock, FileText, User, FileMedical, Medkit } from "lucide-react";
 
 // Mock data
 const recentRecords = [
@@ -40,7 +39,7 @@ const PatientDashboard = () => {
         <Card className="card-hover">
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center text-lg">
-              <File className="mr-2 h-5 w-5" />
+              <FileText className="mr-2 h-5 w-5" />
               Medical Records
             </CardTitle>
           </CardHeader>
@@ -97,15 +96,15 @@ const PatientDashboard = () => {
                     <div className="flex items-center">
                       {record.type === "Prescription" ? (
                         <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center mr-3">
-                          <Prescription className="h-5 w-5 text-blue-600" />
+                          <FileMedical className="h-5 w-5 text-blue-600" />
                         </div>
                       ) : record.type === "Lab Report" ? (
                         <div className="w-10 h-10 rounded-full bg-yellow-100 flex items-center justify-center mr-3">
-                          <Lab className="h-5 w-5 text-yellow-600" />
+                          <FileText className="h-5 w-5 text-yellow-600" />
                         </div>
                       ) : (
                         <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center mr-3">
-                          <Pharmacy className="h-5 w-5 text-red-600" />
+                          <Medkit className="h-5 w-5 text-red-600" />
                         </div>
                       )}
                       <div>
@@ -179,7 +178,7 @@ const PatientDashboard = () => {
             <CardContent>
               <div className="flex items-center justify-center py-12">
                 <div className="text-center">
-                  <Pharmacy className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                  <Medkit className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
                   <h3 className="text-lg font-medium">No active medications</h3>
                   <p className="text-muted-foreground mt-1 max-w-sm">
                     You don't have any currently prescribed medications to display.

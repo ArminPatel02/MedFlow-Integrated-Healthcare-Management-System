@@ -1,19 +1,17 @@
-
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { 
   User, 
-  Prescription, 
-  Report, 
+  FileText, 
+  FileMedical, 
   Search, 
   Calendar, 
   Settings, 
   Home, 
-  Lab, 
-  Pharmacy, 
-  Doctor, 
+  Medkit, 
+  Mail, 
   LogOut 
 } from "lucide-react";
 
@@ -55,8 +53,8 @@ export const Sidebar = ({ className }: SidebarProps) => {
       case "patient":
         return [
           { href: "/dashboard", icon: Home, label: "Dashboard" },
-          { href: "/records", icon: Report, label: "Medical Records" },
-          { href: "/doctors", icon: Doctor, label: "Find Doctors" },
+          { href: "/records", icon: FileMedical, label: "Medical Records" },
+          { href: "/doctors", icon: User, label: "Find Doctors" },
           { href: "/appointments", icon: Calendar, label: "Appointments" },
           { href: "/profile", icon: User, label: "Profile" },
         ];
@@ -64,7 +62,7 @@ export const Sidebar = ({ className }: SidebarProps) => {
         return [
           { href: "/dashboard", icon: Home, label: "Dashboard" },
           { href: "/patients", icon: Search, label: "Find Patients" },
-          { href: "/prescriptions", icon: Prescription, label: "Prescriptions" },
+          { href: "/prescriptions", icon: FileText, label: "Prescriptions" },
           { href: "/appointments", icon: Calendar, label: "Appointments" },
           { href: "/profile", icon: User, label: "Profile" },
         ];
@@ -72,15 +70,15 @@ export const Sidebar = ({ className }: SidebarProps) => {
       case "lab_employee":
         return [
           { href: "/dashboard", icon: Home, label: "Dashboard" },
-          { href: "/test-requests", icon: Lab, label: "Test Requests" },
-          { href: "/reports", icon: Report, label: "Reports" },
+          { href: "/test-requests", icon: Medkit, label: "Test Requests" },
+          { href: "/reports", icon: FileText, label: "Reports" },
           { href: "/profile", icon: User, label: "Profile" },
         ];
       case "pharmacy":
         return [
           { href: "/dashboard", icon: Home, label: "Dashboard" },
-          { href: "/prescriptions", icon: Pharmacy, label: "Prescriptions" },
-          { href: "/inventory", icon: Report, label: "Inventory" },
+          { href: "/prescriptions", icon: FileMedical, label: "Prescriptions" },
+          { href: "/inventory", icon: FileText, label: "Inventory" },
           { href: "/profile", icon: User, label: "Profile" },
         ];
       case "admin":

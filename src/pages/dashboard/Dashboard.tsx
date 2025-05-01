@@ -5,31 +5,7 @@ import DoctorDashboard from "./DoctorDashboard";
 import LabDashboard from "./LabDashboard";
 import PharmacyDashboard from "./PharmacyDashboard";
 import AdminDashboard from "./AdminDashboard";
-
-// Placeholder for dashboards that haven't been fully implemented yet
-const PlaceholderDashboard = ({ role }: { role: string }) => (
-  <div className="p-8 text-center">
-    <h1 className="text-2xl font-bold mb-4">{role} Dashboard</h1>
-    <p className="text-muted-foreground">
-      The dashboard for this role is under development.
-    </p>
-  </div>
-);
-
-// Lab dashboard placeholder
-const LabDashboard = () => (
-  <PlaceholderDashboard role="Laboratory" />
-);
-
-// Pharmacy dashboard placeholder
-const PharmacyDashboard = () => (
-  <PlaceholderDashboard role="Pharmacy" />
-);
-
-// Admin dashboard placeholder
-const AdminDashboard = () => (
-  <PlaceholderDashboard role="Admin" />
-);
+import { PlaceholderDashboard } from "./PlaceholderDashboard";
 
 const Dashboard = () => {
   const { user } = useAuth();
