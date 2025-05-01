@@ -34,6 +34,8 @@ const App = () => (
             {/* Protected Dashboard Routes */}
             <Route element={<DashboardLayout />}>
               <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/lab-dashboard" element={<LabDashboard />} />
+              <Route path="/pharmacy-dashboard" element={<PharmacyDashboard />} />
               <Route path="/records" element={<Navigate to="/dashboard" />} />
               <Route path="/doctors" element={<Navigate to="/dashboard" />} />
               <Route path="/appointments" element={<Navigate to="/dashboard" />} />

@@ -1,3 +1,4 @@
+
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -11,8 +12,9 @@ import {
   Settings, 
   Home, 
   Package, 
-  Mail, 
-  LogOut 
+  LogOut,
+  Flask,
+  Pill
 } from "lucide-react";
 
 interface SidebarProps {
@@ -69,16 +71,16 @@ export const Sidebar = ({ className }: SidebarProps) => {
       case "lab_head":
       case "lab_employee":
         return [
-          { href: "/dashboard", icon: Home, label: "Dashboard" },
+          { href: "/lab-dashboard", icon: Flask, label: "Lab Dashboard" },
           { href: "/test-requests", icon: Package, label: "Test Requests" },
           { href: "/reports", icon: FileText, label: "Reports" },
           { href: "/profile", icon: User, label: "Profile" },
         ];
       case "pharmacy":
         return [
-          { href: "/dashboard", icon: Home, label: "Dashboard" },
+          { href: "/pharmacy-dashboard", icon: Pill, label: "Pharmacy Dashboard" },
           { href: "/prescriptions", icon: FileText, label: "Prescriptions" },
-          { href: "/inventory", icon: FileText, label: "Inventory" },
+          { href: "/inventory", icon: Package, label: "Inventory" },
           { href: "/profile", icon: User, label: "Profile" },
         ];
       case "admin":

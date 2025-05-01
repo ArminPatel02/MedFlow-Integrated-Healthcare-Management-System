@@ -1,14 +1,22 @@
 
 import { useAuth } from "@/contexts/AuthContext";
+import { Navigate } from "react-router-dom";
 import PatientDashboard from "./PatientDashboard";
 import DoctorDashboard from "./DoctorDashboard";
-import LabDashboard from "./LabDashboard";
-import PharmacyDashboard from "./PharmacyDashboard";
 import AdminDashboard from "./AdminDashboard";
 import { PlaceholderDashboard } from "./PlaceholderDashboard";
 
 const Dashboard = () => {
   const { user } = useAuth();
+
+  // Redirect to specific dashboards based on user role
+  if (user?.role === "lab_head" || user?.role === "lab_employee") {
+    return <Navigate to="/lab-dashboard" />;
+  }
+  
+  if (user?.role === "pharmacy") {
+    return <Navigate to="/pharmacy-dashboard" />;
+  }
 
   // Render the appropriate dashboard based on user role
   const renderDashboard = () => {
@@ -17,11 +25,6 @@ const Dashboard = () => {
         return <PatientDashboard />;
       case "doctor":
         return <DoctorDashboard />;
-      case "lab_head":
-      case "lab_employee":
-        return <LabDashboard />;
-      case "pharmacy":
-        return <PharmacyDashboard />;
       case "admin":
         return <AdminDashboard />;
       default:
