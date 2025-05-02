@@ -1,14 +1,27 @@
 
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
 
 const Index = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   
   useEffect(() => {
-    // Redirect to login page immediately
-    navigate("/login");
-  }, [navigate]);
+    // If user is logged in, redirect to appropriate dashboard
+    if (user) {
+      if (user.role === "lab_head" || user.role === "lab_employee") {
+        navigate("/lab-dashboard");
+      } else if (user.role === "pharmacy") {
+        navigate("/pharmacy-dashboard");
+      } else {
+        navigate("/dashboard");
+      }
+    } else {
+      // Redirect to login page if not authenticated
+      navigate("/login");
+    }
+  }, [navigate, user]);
   
   // This won't be displayed because we're redirecting,
   // but it's a good fallback

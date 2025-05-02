@@ -28,12 +28,12 @@ const DashboardLayout = () => {
     // Role-based access control for specific paths
     const patientOnlyPaths = ['/records', '/doctors'];
     const doctorOnlyPaths = ['/patients', '/prescriptions'];
-    const labOnlyPaths = ['/test-requests', '/reports'];
-    const pharmacyOnlyPaths = ['/inventory'];
+    const labOnlyPaths = ['/test-requests', '/reports', '/lab-dashboard'];
+    const pharmacyOnlyPaths = ['/inventory', '/pharmacy-dashboard'];
     const adminOnlyPaths = ['/approvals', '/users', '/settings'];
     
     // Check if the user is trying to access a restricted path
-    if (user.role !== 'patient' && patientOnlyPaths.some(path => location.pathname.startsWith(path))) {
+    if (user.role !== 'patient' && patientOnlyPaths.some(path => location.pathname.includes(path))) {
       toast({
         title: "Access Denied",
         description: "You don't have permission to access this page.",
@@ -43,7 +43,7 @@ const DashboardLayout = () => {
       // Redirect to appropriate dashboard
       redirectToRoleDashboard(user.role);
       return;
-    } else if (user.role !== 'doctor' && doctorOnlyPaths.some(path => location.pathname.startsWith(path))) {
+    } else if (user.role !== 'doctor' && doctorOnlyPaths.some(path => location.pathname.includes(path))) {
       toast({
         title: "Access Denied",
         description: "You don't have permission to access this page.",
@@ -53,7 +53,7 @@ const DashboardLayout = () => {
       redirectToRoleDashboard(user.role);
       return;
     } else if ((user.role !== 'lab_head' && user.role !== 'lab_employee') && 
-               labOnlyPaths.some(path => location.pathname.startsWith(path))) {
+               labOnlyPaths.some(path => location.pathname.includes(path))) {
       toast({
         title: "Access Denied",
         description: "You don't have permission to access this page.",
@@ -62,7 +62,7 @@ const DashboardLayout = () => {
       
       redirectToRoleDashboard(user.role);
       return;
-    } else if (user.role !== 'pharmacy' && pharmacyOnlyPaths.some(path => location.pathname.startsWith(path))) {
+    } else if (user.role !== 'pharmacy' && pharmacyOnlyPaths.some(path => location.pathname.includes(path))) {
       toast({
         title: "Access Denied",
         description: "You don't have permission to access this page.",
@@ -71,7 +71,7 @@ const DashboardLayout = () => {
       
       redirectToRoleDashboard(user.role);
       return;
-    } else if (user.role !== 'admin' && adminOnlyPaths.some(path => location.pathname.startsWith(path))) {
+    } else if (user.role !== 'admin' && adminOnlyPaths.some(path => location.pathname.includes(path))) {
       toast({
         title: "Access Denied",
         description: "You don't have permission to access this page.",
@@ -82,9 +82,14 @@ const DashboardLayout = () => {
       return;
     }
     
-    // Redirect users to their specific dashboards based on role
+    // Redirect users to their specific dashboards based on role if they're on the wrong dashboard
     if (user && location.pathname === "/dashboard") {
-      redirectToRoleDashboard(user.role);
+      if (user.role === "lab_head" || user.role === "lab_employee") {
+        navigate("/lab-dashboard");
+      } else if (user.role === "pharmacy") {
+        navigate("/pharmacy-dashboard");
+      }
+      // All other roles stay on the main dashboard
     }
   }, [user, navigate, location.pathname]);
   
@@ -93,12 +98,8 @@ const DashboardLayout = () => {
       navigate("/lab-dashboard");
     } else if (role === "pharmacy") {
       navigate("/pharmacy-dashboard");
-    } else if (role === "doctor") {
-      navigate("/dashboard"); // Doctor uses the main dashboard
-    } else if (role === "patient") {
-      navigate("/dashboard"); // Patient uses the main dashboard
-    } else if (role === "admin") {
-      navigate("/dashboard"); // Admin uses the main dashboard
+    } else if (role === "doctor" || role === "patient" || role === "admin") {
+      navigate("/dashboard"); // Doctor, patient and admin use the main dashboard
     }
   };
 

@@ -19,7 +19,7 @@ const availableSlots = [
   { id: "5", doctor: "Dr. Michael Brown", date: "2025-05-07", time: "03:30 PM", available: true },
 ];
 
-const myAppointments = [
+const initialAppointments = [
   { id: "101", doctor: "Dr. Jane Smith", date: "2025-05-03", time: "10:00 AM", status: "Upcoming" },
   { id: "102", doctor: "Dr. Michael Brown", date: "2025-04-27", time: "02:30 PM", status: "Completed" },
 ];
@@ -29,10 +29,40 @@ const Appointments = () => {
   const [selectedDate, setSelectedDate] = useState("");
   const [selectedDoctor, setSelectedDoctor] = useState("");
   const [bookingSuccess, setBookingSuccess] = useState(false);
+  const [myAppointments, setMyAppointments] = useState(initialAppointments);
+  const [remainingSlots, setRemainingSlots] = useState([...availableSlots]);
+  const [activeTab, setActiveTab] = useState("view");
 
   const handleBookAppointment = (slotId: string) => {
+    // Find the slot being booked
+    const slotToBook = remainingSlots.find(slot => slot.id === slotId);
+    
+    if (!slotToBook) {
+      toast({
+        title: "Booking Error",
+        description: "The selected slot is no longer available.",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    // Create a new appointment from the slot
+    const newAppointment = {
+      id: `new-${Date.now()}`,
+      doctor: slotToBook.doctor,
+      date: slotToBook.date,
+      time: slotToBook.time,
+      status: "Upcoming"
+    };
+    
     // In a real application, this would be an API call
     setTimeout(() => {
+      // Add the new appointment to the user's appointments
+      setMyAppointments(prevAppointments => [...prevAppointments, newAppointment]);
+      
+      // Remove the booked slot from available slots
+      setRemainingSlots(prevSlots => prevSlots.filter(slot => slot.id !== slotId));
+      
       toast({
         title: "Appointment Booked",
         description: "Your appointment has been successfully scheduled.",
@@ -40,14 +70,15 @@ const Appointments = () => {
       
       setBookingSuccess(true);
       
-      // Reset after showing success message
+      // Switch to view tab after booking
       setTimeout(() => {
+        setActiveTab("view");
         setBookingSuccess(false);
-      }, 3000);
+      }, 1000);
     }, 500);
   };
   
-  const filteredSlots = availableSlots.filter(slot => {
+  const filteredSlots = remainingSlots.filter(slot => {
     let match = true;
     if (selectedDate && slot.date !== selectedDate) match = false;
     if (selectedDoctor && slot.doctor !== selectedDoctor) match = false;
@@ -58,11 +89,7 @@ const Appointments = () => {
   const isDoctor = user?.role === "doctor";
 
   const switchToBookTab = () => {
-    // Fix: Cast the element to HTMLElement to use the click method
-    const bookTab = document.querySelector('[value="book"]') as HTMLElement;
-    if (bookTab) {
-      bookTab.click();
-    }
+    setActiveTab("book");
   };
 
   return (
@@ -72,7 +99,7 @@ const Appointments = () => {
         <p className="text-muted-foreground">Schedule and manage your appointments</p>
       </div>
       
-      <Tabs defaultValue="view">
+      <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList>
           <TabsTrigger value="view">My Appointments</TabsTrigger>
           {isPatient && <TabsTrigger value="book">Book Appointment</TabsTrigger>}
@@ -115,7 +142,20 @@ const Appointments = () => {
                           {appointment.status}
                         </span>
                         {appointment.status === "Upcoming" && (
-                          <Button variant="outline" size="sm" className="ml-2">
+                          <Button 
+                            variant="outline" 
+                            size="sm" 
+                            className="ml-2"
+                            onClick={() => {
+                              setMyAppointments(prevAppointments => 
+                                prevAppointments.filter(app => app.id !== appointment.id)
+                              );
+                              toast({
+                                title: "Appointment Cancelled",
+                                description: "Your appointment has been cancelled.",
+                              });
+                            }}
+                          >
                             Cancel
                           </Button>
                         )}
@@ -229,7 +269,7 @@ const Appointments = () => {
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  {availableSlots
+                  {remainingSlots
                     .filter(slot => slot.doctor === "Dr. Jane Smith") // Filter for current doctor
                     .map((slot) => (
                     <div
@@ -247,7 +287,19 @@ const Appointments = () => {
                           {slot.available ? "Available for booking" : "Booked"}
                         </p>
                       </div>
-                      <Button variant="outline" size="sm">
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        onClick={() => {
+                          setRemainingSlots(prevSlots => 
+                            prevSlots.filter(s => s.id !== slot.id)
+                          );
+                          toast({
+                            title: "Slot Blocked",
+                            description: "The appointment slot has been blocked."
+                          });
+                        }}
+                      >
                         Block Slot
                       </Button>
                     </div>
