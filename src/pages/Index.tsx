@@ -6,7 +6,7 @@ const Index = () => {
   const navigate = useNavigate();
   
   useEffect(() => {
-    // Redirect to login page
+    // Redirect to login page immediately
     navigate("/login");
   }, [navigate]);
   
