@@ -57,6 +57,14 @@ const Appointments = () => {
   const isPatient = user?.role === "patient";
   const isDoctor = user?.role === "doctor";
 
+  const switchToBookTab = () => {
+    // Fix: Cast the element to HTMLElement to use the click method
+    const bookTab = document.querySelector('[value="book"]') as HTMLElement;
+    if (bookTab) {
+      bookTab.click();
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div>
@@ -123,7 +131,7 @@ const Appointments = () => {
                     You don't have any appointments scheduled yet.
                   </p>
                   {isPatient && (
-                    <Button className="mt-4" variant="outline" onClick={() => document.querySelector('[value="book"]')?.click()}>
+                    <Button className="mt-4" variant="outline" onClick={switchToBookTab}>
                       Book an Appointment
                     </Button>
                   )}
