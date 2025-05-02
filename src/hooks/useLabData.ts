@@ -15,13 +15,15 @@ export const useLabData = () => {
   } = useQuery({
     queryKey: ['labTests'],
     queryFn: fetchLabTests,
-    onError: (error) => {
-      console.error("Error fetching lab tests:", error);
-      toast({
-        title: "Failed to load test data",
-        description: "Please check your connection and try again.",
-        variant: "destructive",
-      });
+    meta: {
+      onError: (error) => {
+        console.error("Error fetching lab tests:", error);
+        toast({
+          title: "Failed to load test data",
+          description: "Please check your connection and try again.",
+          variant: "destructive",
+        });
+      }
     }
   });
 
@@ -34,13 +36,15 @@ export const useLabData = () => {
   } = useQuery({
     queryKey: ['labStats'],
     queryFn: fetchLabStats,
-    onError: (error) => {
-      console.error("Error fetching lab stats:", error);
-      toast({
-        title: "Failed to load statistics",
-        description: "Please check your connection and try again.",
-        variant: "destructive",
-      });
+    meta: {
+      onError: (error) => {
+        console.error("Error fetching lab stats:", error);
+        toast({
+          title: "Failed to load statistics",
+          description: "Please check your connection and try again.",
+          variant: "destructive",
+        });
+      }
     }
   });
 
