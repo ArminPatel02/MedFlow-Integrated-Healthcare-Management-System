@@ -10,24 +10,48 @@ export const useLabData = () => {
   const { 
     data: labTests = [], 
     isLoading: isLoadingTests, 
-    error: testsError 
+    error: testsError,
+    refetch: refetchTests
   } = useQuery({
     queryKey: ['labTests'],
-    queryFn: fetchLabTests
+    queryFn: fetchLabTests,
+    onError: (error) => {
+      console.error("Error fetching lab tests:", error);
+      toast({
+        title: "Failed to load test data",
+        description: "Please check your connection and try again.",
+        variant: "destructive",
+      });
+    }
   });
 
   // Fetch lab statistics
   const { 
     data: labStats, 
     isLoading: isLoadingStats, 
-    error: statsError 
+    error: statsError,
+    refetch: refetchStats
   } = useQuery({
     queryKey: ['labStats'],
-    queryFn: fetchLabStats
+    queryFn: fetchLabStats,
+    onError: (error) => {
+      console.error("Error fetching lab stats:", error);
+      toast({
+        title: "Failed to load statistics",
+        description: "Please check your connection and try again.",
+        variant: "destructive",
+      });
+    }
   });
 
+  // Refresh all data
+  const refreshData = () => {
+    refetchTests();
+    refetchStats();
+  };
+
   // Update test status mutation
-  const { mutate: updateStatus } = useMutation({
+  const { mutate: updateStatus, isPending: isUpdating } = useMutation({
     mutationFn: ({ testId, status }: { testId: string; status: string }) => 
       updateTestStatus(testId, status),
     onSuccess: () => {
@@ -57,8 +81,10 @@ export const useLabData = () => {
     labTests,
     labStats,
     isLoading: isLoadingTests || isLoadingStats,
+    isUpdating,
     error: testsError || statsError,
     updateStatus,
+    refreshData,
     getPendingTests,
     getCompletedTests,
     getInProgressTests,

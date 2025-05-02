@@ -6,8 +6,8 @@ const Index = () => {
   const navigate = useNavigate();
   
   useEffect(() => {
-    // Redirect to home page
-    navigate("/");
+    // Redirect to login page
+    navigate("/login");
   }, [navigate]);
   
   // This won't be displayed because we're redirecting,
@@ -16,7 +16,7 @@ const Index = () => {
     <div className="min-h-screen flex items-center justify-center">
       <div className="text-center">
         <h1 className="text-2xl font-bold mb-4">MedFlowSecure</h1>
-        <p className="text-gray-600">Redirecting to home page...</p>
+        <p className="text-gray-600">Redirecting to login page...</p>
       </div>
     </div>
   );

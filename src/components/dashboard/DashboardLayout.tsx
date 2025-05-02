@@ -20,8 +20,18 @@ const DashboardLayout = () => {
       
       // Redirect to a pending approval page
       navigate("/pending-approval");
+      return;
     }
-  }, [user, navigate]);
+    
+    // Redirect users to their specific dashboards based on role
+    if (user && location.pathname === "/dashboard") {
+      if (user.role === "lab_head" || user.role === "lab_employee") {
+        navigate("/lab-dashboard");
+      } else if (user.role === "pharmacy") {
+        navigate("/pharmacy-dashboard");
+      }
+    }
+  }, [user, navigate, location.pathname]);
 
   // Show loading state
   if (loading) {
