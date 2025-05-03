@@ -9,9 +9,20 @@ import { PlaceholderDashboard } from "./PlaceholderDashboard";
 import { toast } from "@/components/ui/use-toast";
 
 const Dashboard = () => {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
+
+  // Show loading state
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="animate-pulse">
+          <p className="text-lg font-medium">Loading...</p>
+        </div>
+      </div>
+    );
+  }
 
   // Redirect to login if not authenticated
   if (!user) {
@@ -22,9 +33,14 @@ const Dashboard = () => {
   useEffect(() => {
     const currentPath = location.pathname;
     
-    // Check if user is trying to access a dashboard that doesn't match their role
-    if (currentPath === "/dashboard") {
-      // Let the component handle redirection for the main dashboard path
+    // Only allow specific roles on specific dashboards
+    if (currentPath === "/dashboard" && !["patient", "doctor", "admin"].includes(user.role)) {
+      toast({
+        title: "Access Denied",
+        description: "You don't have permission to access this dashboard.",
+        variant: "destructive",
+      });
+      redirectToRoleDashboard(user.role, navigate);
       return;
     } else if (currentPath === "/lab-dashboard" && !(user.role === "lab_head" || user.role === "lab_employee")) {
       toast({
@@ -43,18 +59,17 @@ const Dashboard = () => {
       redirectToRoleDashboard(user.role, navigate);
       return;
     }
-  }, [location.pathname, user]);
+  }, [location.pathname, user, navigate]);
 
-  // Redirect to specific dashboards based on user role
+  // Render the appropriate dashboard based on user role
   if (user.role === "lab_head" || user.role === "lab_employee") {
-    return <Navigate to="/lab-dashboard" />;
+    return <Navigate to="/lab-dashboard" replace />;
   }
   
   if (user.role === "pharmacy") {
-    return <Navigate to="/pharmacy-dashboard" />;
+    return <Navigate to="/pharmacy-dashboard" replace />;
   }
-
-  // Render the appropriate dashboard based on user role
+  
   const renderDashboard = () => {
     switch (user.role) {
       case "patient":
@@ -74,11 +89,14 @@ const Dashboard = () => {
 // Helper function to redirect users to their appropriate dashboard based on role
 const redirectToRoleDashboard = (role: string, navigate: any) => {
   if (role === "lab_head" || role === "lab_employee") {
-    navigate("/lab-dashboard");
+    navigate("/lab-dashboard", { replace: true });
   } else if (role === "pharmacy") {
-    navigate("/pharmacy-dashboard");
+    navigate("/pharmacy-dashboard", { replace: true });
   } else if (role === "doctor" || role === "patient" || role === "admin") {
-    navigate("/dashboard");
+    navigate("/dashboard", { replace: true });
+  } else {
+    // Default fallback
+    navigate("/login", { replace: true });
   }
 };
 

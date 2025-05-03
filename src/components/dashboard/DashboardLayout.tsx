@@ -21,29 +21,62 @@ const DashboardLayout = () => {
       });
       
       // Redirect to a pending approval page
-      navigate("/pending-approval");
+      navigate("/pending-approval", { replace: true });
       return;
     }
 
-    // Role-based access control for specific paths
+    // Strictly enforce role-based routing
+    const pathname = location.pathname;
+    
+    // Role-based path restrictions
     const patientOnlyPaths = ['/records', '/doctors'];
     const doctorOnlyPaths = ['/patients', '/prescriptions'];
     const labOnlyPaths = ['/test-requests', '/reports', '/lab-dashboard'];
     const pharmacyOnlyPaths = ['/inventory', '/pharmacy-dashboard'];
     const adminOnlyPaths = ['/approvals', '/users', '/settings'];
     
-    // Check if the user is trying to access a restricted path
-    if (user.role !== 'patient' && patientOnlyPaths.some(path => location.pathname.includes(path))) {
+    // Enforce base dashboard access
+    if (pathname === "/dashboard" && !(user.role === "patient" || user.role === "doctor" || user.role === "admin")) {
+      toast({
+        title: "Access Denied",
+        description: "You don't have permission to access this dashboard.",
+        variant: "destructive",
+      });
+      redirectToRoleDashboard(user.role);
+      return;
+    }
+    
+    if (pathname === "/lab-dashboard" && !(user.role === "lab_head" || user.role === "lab_employee")) {
+      toast({
+        title: "Access Denied",
+        description: "You don't have permission to access the lab dashboard.",
+        variant: "destructive",
+      });
+      redirectToRoleDashboard(user.role);
+      return;
+    }
+    
+    if (pathname === "/pharmacy-dashboard" && user.role !== "pharmacy") {
+      toast({
+        title: "Access Denied",
+        description: "You don't have permission to access the pharmacy dashboard.",
+        variant: "destructive",
+      });
+      redirectToRoleDashboard(user.role);
+      return;
+    }
+    
+    // Check feature-specific paths
+    if (user.role !== 'patient' && patientOnlyPaths.some(path => pathname.startsWith(path))) {
       toast({
         title: "Access Denied",
         description: "You don't have permission to access this page.",
         variant: "destructive",
       });
       
-      // Redirect to appropriate dashboard
       redirectToRoleDashboard(user.role);
       return;
-    } else if (user.role !== 'doctor' && doctorOnlyPaths.some(path => location.pathname.includes(path))) {
+    } else if (user.role !== 'doctor' && doctorOnlyPaths.some(path => pathname.startsWith(path))) {
       toast({
         title: "Access Denied",
         description: "You don't have permission to access this page.",
@@ -53,7 +86,7 @@ const DashboardLayout = () => {
       redirectToRoleDashboard(user.role);
       return;
     } else if ((user.role !== 'lab_head' && user.role !== 'lab_employee') && 
-               labOnlyPaths.some(path => location.pathname.includes(path))) {
+               labOnlyPaths.some(path => pathname.startsWith(path))) {
       toast({
         title: "Access Denied",
         description: "You don't have permission to access this page.",
@@ -62,7 +95,7 @@ const DashboardLayout = () => {
       
       redirectToRoleDashboard(user.role);
       return;
-    } else if (user.role !== 'pharmacy' && pharmacyOnlyPaths.some(path => location.pathname.includes(path))) {
+    } else if (user.role !== 'pharmacy' && pharmacyOnlyPaths.some(path => pathname.startsWith(path))) {
       toast({
         title: "Access Denied",
         description: "You don't have permission to access this page.",
@@ -71,7 +104,7 @@ const DashboardLayout = () => {
       
       redirectToRoleDashboard(user.role);
       return;
-    } else if (user.role !== 'admin' && adminOnlyPaths.some(path => location.pathname.includes(path))) {
+    } else if (user.role !== 'admin' && adminOnlyPaths.some(path => pathname.startsWith(path))) {
       toast({
         title: "Access Denied",
         description: "You don't have permission to access this page.",
@@ -82,24 +115,18 @@ const DashboardLayout = () => {
       return;
     }
     
-    // Redirect users to their specific dashboards based on role if they're on the wrong dashboard
-    if (user && location.pathname === "/dashboard") {
-      if (user.role === "lab_head" || user.role === "lab_employee") {
-        navigate("/lab-dashboard");
-      } else if (user.role === "pharmacy") {
-        navigate("/pharmacy-dashboard");
-      }
-      // All other roles stay on the main dashboard
-    }
   }, [user, navigate, location.pathname]);
   
   const redirectToRoleDashboard = (role: string) => {
     if (role === "lab_head" || role === "lab_employee") {
-      navigate("/lab-dashboard");
+      navigate("/lab-dashboard", { replace: true });
     } else if (role === "pharmacy") {
-      navigate("/pharmacy-dashboard");
+      navigate("/pharmacy-dashboard", { replace: true });
     } else if (role === "doctor" || role === "patient" || role === "admin") {
-      navigate("/dashboard"); // Doctor, patient and admin use the main dashboard
+      navigate("/dashboard", { replace: true });
+    } else {
+      // Fallback
+      navigate("/login", { replace: true });
     }
   };
 
@@ -120,7 +147,7 @@ const DashboardLayout = () => {
   }
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen w-full">
       <Sidebar />
       <main className="flex-grow p-6 overflow-y-auto">
         <Outlet />
