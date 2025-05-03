@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Hospital, User, FileText, Lab, Package } from "lucide-react";
+import { Hospital, User, FileText, FlaskConical, Package } from "lucide-react";
 
 const Index = () => {
   const navigate = useNavigate();
@@ -102,7 +102,7 @@ const Index = () => {
             <Card className="text-center">
               <CardContent className="pt-6">
                 <div className="mx-auto bg-yellow-50 p-3 rounded-full w-16 h-16 flex items-center justify-center mb-4">
-                  <Lab className="h-8 w-8 text-yellow-600" />
+                  <FlaskConical className="h-8 w-8 text-yellow-600" />
                 </div>
                 <h3 className="font-medium text-lg mb-2">Laboratories</h3>
                 <p className="text-sm text-gray-600">
