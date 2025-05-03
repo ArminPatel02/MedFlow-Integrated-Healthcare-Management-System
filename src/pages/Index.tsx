@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Hospital, User, FileText, FlaskConical, Package } from "lucide-react";
+import { Hospital, User, FileText, FlaskConical, Package, QrCode, Globe, Bell, CalendarCheck } from "lucide-react";
 
 const Index = () => {
   const navigate = useNavigate();
@@ -23,7 +23,7 @@ const Index = () => {
         navigate("/pharmacy-dashboard");
       } else if (user.role === "hospital") {
         navigate("/hospital-dashboard");
-      } else if (["patient", "doctor", "admin"].includes(user.role)) {
+      } else if (["patient", "doctor", "admin", "hospital_doctor"].includes(user.role)) {
         navigate("/dashboard");
       }
     }
@@ -126,8 +126,57 @@ const Index = () => {
         </div>
       </div>
       
-      {/* Benefits Section */}
+      {/* New Smart Features Section */}
       <div className="py-12 px-4 sm:px-6 lg:px-8 bg-gray-50">
+        <div className="max-w-7xl mx-auto">
+          <h2 className="text-2xl font-bold text-center mb-12">Smart Features</h2>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div className="flex flex-col items-center text-center">
+              <div className="bg-indigo-100 p-3 rounded-full mb-4">
+                <QrCode className="h-8 w-8 text-indigo-600" />
+              </div>
+              <h3 className="font-medium text-lg mb-2">QR Code Sharing</h3>
+              <p className="text-gray-600">
+                Share medical history instantly via QR code in emergencies
+              </p>
+            </div>
+            
+            <div className="flex flex-col items-center text-center">
+              <div className="bg-indigo-100 p-3 rounded-full mb-4">
+                <Globe className="h-8 w-8 text-indigo-600" />
+              </div>
+              <h3 className="font-medium text-lg mb-2">Multilingual Support</h3>
+              <p className="text-gray-600">
+                Access the platform in multiple languages for better accessibility
+              </p>
+            </div>
+            
+            <div className="flex flex-col items-center text-center">
+              <div className="bg-indigo-100 p-3 rounded-full mb-4">
+                <Bell className="h-8 w-8 text-indigo-600" />
+              </div>
+              <h3 className="font-medium text-lg mb-2">Emergency Tagging</h3>
+              <p className="text-gray-600">
+                Flag critical conditions for immediate attention
+              </p>
+            </div>
+            
+            <div className="flex flex-col items-center text-center">
+              <div className="bg-indigo-100 p-3 rounded-full mb-4">
+                <CalendarCheck className="h-8 w-8 text-indigo-600" />
+              </div>
+              <h3 className="font-medium text-lg mb-2">Smart Appointments</h3>
+              <p className="text-gray-600">
+                Book appointments with intelligent scheduling and reminders
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      {/* Benefits Section */}
+      <div className="py-12 px-4 sm:px-6 lg:px-8 bg-white">
         <div className="max-w-7xl mx-auto">
           <h2 className="text-2xl font-bold text-center mb-12">Key System Benefits</h2>
           

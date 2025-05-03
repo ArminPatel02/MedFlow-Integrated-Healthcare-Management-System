@@ -5,6 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { LanguageProvider } from "@/contexts/LanguageContext";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import PendingApproval from "./pages/PendingApproval";
@@ -41,43 +42,45 @@ const queryClient = new QueryClient({
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
-      <AuthProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <Routes>
-            {/* Public Routes */}
-            <Route path="/" element={<Index />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<Register />} />
-            <Route path="/pending-approval" element={<PendingApproval />} />
-            
-            {/* Protected Dashboard Routes */}
-            <Route element={<DashboardLayout />}>
-              <Route path="/dashboard" element={<Dashboard />} />
-              <Route path="/lab-dashboard" element={<LabDashboard />} />
-              <Route path="/pharmacy-dashboard" element={<PharmacyDashboard />} />
-              <Route path="/hospital-dashboard" element={<HospitalDashboard />} />
-              <Route path="/records" element={<MedicalRecords />} />
-              <Route path="/doctors" element={<FindDoctors />} />
-              <Route path="/appointments" element={<Appointments />} />
-              <Route path="/profile" element={<UserProfile />} />
-              <Route path="/patients" element={<FindPatients />} />
-              <Route path="/prescriptions" element={<Prescriptions />} />
-              <Route path="/test-requests" element={<TestRequests />} />
-              <Route path="/reports" element={<Reports />} />
-              <Route path="/inventory" element={<Inventory />} />
-              <Route path="/approvals" element={<PendingApprovals />} />
-              <Route path="/users" element={<AllUsers />} />
-              <Route path="/settings" element={<Settings />} />
-              <Route path="/manage-doctors" element={<ManageHospitalDoctors />} />
-            </Route>
-            
-            {/* 404 Page */}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </BrowserRouter>
-      </AuthProvider>
+      <LanguageProvider>
+        <AuthProvider>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+            <Routes>
+              {/* Public Routes */}
+              <Route path="/" element={<Index />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/register" element={<Register />} />
+              <Route path="/pending-approval" element={<PendingApproval />} />
+              
+              {/* Protected Dashboard Routes */}
+              <Route element={<DashboardLayout />}>
+                <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/lab-dashboard" element={<LabDashboard />} />
+                <Route path="/pharmacy-dashboard" element={<PharmacyDashboard />} />
+                <Route path="/hospital-dashboard" element={<HospitalDashboard />} />
+                <Route path="/records" element={<MedicalRecords />} />
+                <Route path="/doctors" element={<FindDoctors />} />
+                <Route path="/appointments" element={<Appointments />} />
+                <Route path="/profile" element={<UserProfile />} />
+                <Route path="/patients" element={<FindPatients />} />
+                <Route path="/prescriptions" element={<Prescriptions />} />
+                <Route path="/test-requests" element={<TestRequests />} />
+                <Route path="/reports" element={<Reports />} />
+                <Route path="/inventory" element={<Inventory />} />
+                <Route path="/approvals" element={<PendingApprovals />} />
+                <Route path="/users" element={<AllUsers />} />
+                <Route path="/settings" element={<Settings />} />
+                <Route path="/manage-doctors" element={<ManageHospitalDoctors />} />
+              </Route>
+              
+              {/* 404 Page */}
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </BrowserRouter>
+        </AuthProvider>
+      </LanguageProvider>
     </TooltipProvider>
   </QueryClientProvider>
 );

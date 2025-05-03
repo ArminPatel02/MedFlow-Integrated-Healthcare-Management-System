@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Calendar, Clock, FileText, User, FileSearch, Package } from "lucide-react";
+import QRCodeSharing from "@/components/patient/QRCodeSharing";
 
 // Mock data
 const recentRecords = [
@@ -77,119 +78,127 @@ const PatientDashboard = () => {
         </Card>
       </div>
 
-      <Tabs defaultValue="recent">
-        <TabsList>
-          <TabsTrigger value="recent">Recent Activity</TabsTrigger>
-          <TabsTrigger value="appointments">Upcoming Appointments</TabsTrigger>
-          <TabsTrigger value="medications">Active Medications</TabsTrigger>
-        </TabsList>
-        
-        <TabsContent value="recent" className="mt-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Recent Medical Records</CardTitle>
-              <CardDescription>Your latest healthcare interactions</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {recentRecords.map((record) => (
-                  <div key={record.id} className="flex items-center justify-between p-3 border rounded-lg hover:bg-gray-50">
-                    <div className="flex items-center">
-                      {record.type === "Prescription" ? (
-                        <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center mr-3">
-                          <FileSearch className="h-5 w-5 text-blue-600" />
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2">
+          <Tabs defaultValue="recent">
+            <TabsList>
+              <TabsTrigger value="recent">Recent Activity</TabsTrigger>
+              <TabsTrigger value="appointments">Upcoming Appointments</TabsTrigger>
+              <TabsTrigger value="medications">Active Medications</TabsTrigger>
+            </TabsList>
+            
+            <TabsContent value="recent" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Recent Medical Records</CardTitle>
+                  <CardDescription>Your latest healthcare interactions</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    {recentRecords.map((record) => (
+                      <div key={record.id} className="flex items-center justify-between p-3 border rounded-lg hover:bg-gray-50">
+                        <div className="flex items-center">
+                          {record.type === "Prescription" ? (
+                            <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center mr-3">
+                              <FileSearch className="h-5 w-5 text-blue-600" />
+                            </div>
+                          ) : record.type === "Lab Report" ? (
+                            <div className="w-10 h-10 rounded-full bg-yellow-100 flex items-center justify-center mr-3">
+                              <FileText className="h-5 w-5 text-yellow-600" />
+                            </div>
+                          ) : (
+                            <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center mr-3">
+                              <Package className="h-5 w-5 text-red-600" />
+                            </div>
+                          )}
+                          <div>
+                            <h4 className="font-medium">{record.type}</h4>
+                            <p className="text-sm text-muted-foreground">
+                              {record.doctor ? `By ${record.doctor}` : 
+                              record.lab ? `At ${record.lab}` : 
+                              `From ${record.pharmacy}`}
+                            </p>
+                          </div>
                         </div>
-                      ) : record.type === "Lab Report" ? (
-                        <div className="w-10 h-10 rounded-full bg-yellow-100 flex items-center justify-center mr-3">
-                          <FileText className="h-5 w-5 text-yellow-600" />
+                        <div className="text-right">
+                          <div className="text-sm">{record.date}</div>
+                          <div className={`text-xs px-2 py-1 rounded-full inline-block
+                            ${record.status === "Active" ? "bg-green-100 text-green-800" : 
+                              record.status === "Completed" ? "bg-blue-100 text-blue-800" : 
+                              "bg-gray-100 text-gray-800"}`}
+                          >
+                            {record.status}
+                          </div>
                         </div>
-                      ) : (
-                        <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center mr-3">
-                          <Package className="h-5 w-5 text-red-600" />
-                        </div>
-                      )}
-                      <div>
-                        <h4 className="font-medium">{record.type}</h4>
-                        <p className="text-sm text-muted-foreground">
-                          {record.doctor ? `By ${record.doctor}` : 
-                           record.lab ? `At ${record.lab}` : 
-                           `From ${record.pharmacy}`}
-                        </p>
                       </div>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-sm">{record.date}</div>
-                      <div className={`text-xs px-2 py-1 rounded-full inline-block
-                        ${record.status === "Active" ? "bg-green-100 text-green-800" : 
-                          record.status === "Completed" ? "bg-blue-100 text-blue-800" : 
-                          "bg-gray-100 text-gray-800"}`}
-                      >
-                        {record.status}
+                    ))}
+                    <Button variant="outline" className="w-full">View All Records</Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
+            
+            <TabsContent value="appointments" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Upcoming Appointments</CardTitle>
+                  <CardDescription>Your scheduled doctor visits</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    {upcomingAppointments.map((appointment) => (
+                      <div key={appointment.id} className="p-4 border rounded-lg hover:bg-gray-50">
+                        <div className="flex justify-between items-start">
+                          <div>
+                            <h4 className="font-medium">{appointment.doctor}</h4>
+                            <p className="text-sm text-muted-foreground">{appointment.specialization}</p>
+                          </div>
+                          <Button variant="outline" size="sm">Reschedule</Button>
+                        </div>
+                        <div className="flex items-center mt-3 text-sm">
+                          <div className="flex items-center mr-4">
+                            <Calendar className="h-4 w-4 mr-1" />
+                            <span>{appointment.date}</span>
+                          </div>
+                          <div className="flex items-center">
+                            <Clock className="h-4 w-4 mr-1" />
+                            <span>{appointment.time}</span>
+                          </div>
+                        </div>
                       </div>
+                    ))}
+                    <Button variant="outline" className="w-full">View All Appointments</Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
+            
+            <TabsContent value="medications" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Active Medications</CardTitle>
+                  <CardDescription>Currently prescribed medications</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="flex items-center justify-center py-12">
+                    <div className="text-center">
+                      <Package className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                      <h3 className="text-lg font-medium">No active medications</h3>
+                      <p className="text-muted-foreground mt-1 max-w-sm">
+                        You don't have any currently prescribed medications to display.
+                      </p>
                     </div>
                   </div>
-                ))}
-                <Button variant="outline" className="w-full">View All Records</Button>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
+                </CardContent>
+              </Card>
+            </TabsContent>
+          </Tabs>
+        </div>
         
-        <TabsContent value="appointments" className="mt-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Upcoming Appointments</CardTitle>
-              <CardDescription>Your scheduled doctor visits</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {upcomingAppointments.map((appointment) => (
-                  <div key={appointment.id} className="p-4 border rounded-lg hover:bg-gray-50">
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <h4 className="font-medium">{appointment.doctor}</h4>
-                        <p className="text-sm text-muted-foreground">{appointment.specialization}</p>
-                      </div>
-                      <Button variant="outline" size="sm">Reschedule</Button>
-                    </div>
-                    <div className="flex items-center mt-3 text-sm">
-                      <div className="flex items-center mr-4">
-                        <Calendar className="h-4 w-4 mr-1" />
-                        <span>{appointment.date}</span>
-                      </div>
-                      <div className="flex items-center">
-                        <Clock className="h-4 w-4 mr-1" />
-                        <span>{appointment.time}</span>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-                <Button variant="outline" className="w-full">View All Appointments</Button>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-        
-        <TabsContent value="medications" className="mt-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Active Medications</CardTitle>
-              <CardDescription>Currently prescribed medications</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-center justify-center py-12">
-                <div className="text-center">
-                  <Package className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                  <h3 className="text-lg font-medium">No active medications</h3>
-                  <p className="text-muted-foreground mt-1 max-w-sm">
-                    You don't have any currently prescribed medications to display.
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
+        <div>
+          <QRCodeSharing />
+        </div>
+      </div>
     </div>
   );
 };
