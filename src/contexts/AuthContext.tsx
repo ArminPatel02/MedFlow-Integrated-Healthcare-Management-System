@@ -2,7 +2,16 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import { toast } from "@/components/ui/use-toast";
 
-export type UserRole = "patient" | "doctor" | "lab_head" | "lab_employee" | "pharmacy" | "admin" | "guest";
+export type UserRole = 
+  | "patient" 
+  | "doctor" 
+  | "hospital"
+  | "hospital_doctor"
+  | "lab_head" 
+  | "lab_employee" 
+  | "pharmacy" 
+  | "admin" 
+  | "guest";
 
 export interface User {
   id: string;
@@ -11,7 +20,25 @@ export interface User {
   email?: string;
   role: UserRole;
   universalId?: string; // PT-XXXX for patients, DR-XXXX for doctors, etc.
+  hospitalId?: string; // For hospital doctors, reference to their hospital
   isApproved?: boolean;
+  specialization?: string; // For doctors
+}
+
+export interface RegistrationData {
+  name?: string;
+  phone?: string;
+  email?: string;
+  dateOfBirth?: string;
+  gender?: string;
+  specialization?: string;
+  experience?: string;
+  licenseNumber?: string;
+  clinicName?: string;
+  hospitalName?: string;
+  labName?: string;
+  pharmacyName?: string;
+  address?: string;
 }
 
 interface AuthContextType {
@@ -19,8 +46,10 @@ interface AuthContextType {
   loading: boolean;
   login: (phone: string, otp: string) => Promise<boolean>;
   logout: () => void;
-  register: (userDetails: Partial<User>, role: UserRole) => Promise<boolean>;
+  register: (userDetails: RegistrationData, role: UserRole) => Promise<boolean>;
   isAuthenticated: boolean;
+  updateUserProfile: (profileData: Partial<User>) => Promise<boolean>;
+  registerHospitalDoctor: (doctorDetails: RegistrationData, hospitalId: string) => Promise<boolean>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -28,11 +57,13 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 // Mock data for demonstration
 const mockUsers: User[] = [
   { id: "1", name: "John Doe", phone: "1234567890", role: "patient", universalId: "PT-1001", isApproved: true },
-  { id: "2", name: "Dr. Jane Smith", phone: "9876543210", role: "doctor", universalId: "DR-2001", isApproved: true },
+  { id: "2", name: "Dr. Jane Smith", phone: "9876543210", role: "doctor", universalId: "DR-2001", isApproved: true, specialization: "Cardiologist" },
   { id: "3", name: "Metro Lab", phone: "5555555555", role: "lab_head", universalId: "LB-3001", isApproved: true },
   { id: "4", name: "Lab Tech", phone: "6666666666", role: "lab_employee", universalId: "LE-4001", isApproved: true },
   { id: "5", name: "City Pharmacy", phone: "7777777777", role: "pharmacy", universalId: "PH-5001", isApproved: true },
   { id: "6", name: "Admin User", phone: "0000000000", role: "admin", universalId: "AD-6001", isApproved: true },
+  { id: "7", name: "Central Hospital", phone: "1111111111", role: "hospital", universalId: "HP-7001", isApproved: true },
+  { id: "8", name: "Dr. Robert Chen", phone: "2222222222", role: "hospital_doctor", hospitalId: "7", universalId: "HD-8001", isApproved: true, specialization: "Neurologist" }
 ];
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
@@ -92,7 +123,22 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     });
   };
 
-  const register = async (userDetails: Partial<User>, role: UserRole): Promise<boolean> => {
+  const generateUniversalId = (role: UserRole): string => {
+    // Generate a unique ID based on the role
+    const rolePrefix = 
+      role === "patient" ? "PT" : 
+      role === "doctor" ? "DR" :
+      role === "hospital" ? "HP" :
+      role === "hospital_doctor" ? "HD" :
+      role === "lab_head" ? "LB" :
+      role === "lab_employee" ? "LE" :
+      role === "pharmacy" ? "PH" : "UN";
+    
+    const randomId = Math.floor(1000 + Math.random() * 9000);
+    return `${rolePrefix}-${randomId}`;
+  };
+
+  const register = async (userDetails: RegistrationData, role: UserRole): Promise<boolean> => {
     // Simulate API call with delay
     setLoading(true);
     console.log("Registering user with details:", userDetails, "and role:", role);
@@ -111,23 +157,18 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           return;
         }
         
-        // Generate a unique ID based on the role
-        const rolePrefix = role === "patient" ? "PT" : 
-                          role === "doctor" ? "DR" :
-                          role === "lab_head" ? "LB" :
-                          role === "lab_employee" ? "LE" :
-                          role === "pharmacy" ? "PH" : "UN";
-        
-        const randomId = Math.floor(1000 + Math.random() * 9000);
-        const universalId = `${rolePrefix}-${randomId}`;
+        const universalId = generateUniversalId(role);
         
         // In a real app, save to backend
         const newUser: User = {
           id: `${mockUsers.length + 1}`,
-          ...userDetails,
+          name: userDetails.name,
+          phone: userDetails.phone,
+          email: userDetails.email,
           role,
           universalId,
           isApproved: role === "patient" ? true : false, // Patients auto-approved, others need admin review
+          specialization: userDetails.specialization
         };
         
         // Add to mock users (would be DB in real app)
@@ -154,6 +195,112 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     });
   };
 
+  const updateUserProfile = async (profileData: Partial<User>): Promise<boolean> => {
+    // Simulate API call with delay
+    setLoading(true);
+    
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        if (!user) {
+          toast({
+            title: "Update failed",
+            description: "You must be logged in to update your profile",
+            variant: "destructive",
+          });
+          setLoading(false);
+          resolve(false);
+          return;
+        }
+        
+        // Update the user in the mock users array
+        const updatedUserIndex = mockUsers.findIndex(u => u.id === user.id);
+        if (updatedUserIndex !== -1) {
+          const updatedUser = { ...mockUsers[updatedUserIndex], ...profileData };
+          mockUsers[updatedUserIndex] = updatedUser;
+          
+          // Update current user
+          setUser(updatedUser);
+          localStorage.setItem("user", JSON.stringify(updatedUser));
+          
+          toast({
+            title: "Profile updated",
+            description: "Your profile has been successfully updated",
+          });
+          setLoading(false);
+          resolve(true);
+        } else {
+          toast({
+            title: "Update failed",
+            description: "Could not update profile",
+            variant: "destructive",
+          });
+          setLoading(false);
+          resolve(false);
+        }
+      }, 1000);
+    });
+  };
+
+  const registerHospitalDoctor = async (doctorDetails: RegistrationData, hospitalId: string): Promise<boolean> => {
+    // Simulate API call with delay
+    setLoading(true);
+    
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        // Check if hospital exists
+        const hospital = mockUsers.find(u => u.id === hospitalId && u.role === "hospital");
+        if (!hospital) {
+          toast({
+            title: "Registration failed",
+            description: "Hospital not found",
+            variant: "destructive",
+          });
+          setLoading(false);
+          resolve(false);
+          return;
+        }
+        
+        // Check if phone number is already registered
+        if (doctorDetails.phone && mockUsers.some(user => user.phone === doctorDetails.phone)) {
+          toast({
+            title: "Registration failed",
+            description: "Phone number is already registered",
+            variant: "destructive",
+          });
+          setLoading(false);
+          resolve(false);
+          return;
+        }
+        
+        const universalId = generateUniversalId("hospital_doctor");
+        
+        // In a real app, save to backend
+        const newDoctor: User = {
+          id: `${mockUsers.length + 1}`,
+          name: doctorDetails.name,
+          phone: doctorDetails.phone,
+          email: doctorDetails.email,
+          role: "hospital_doctor",
+          universalId,
+          hospitalId,
+          isApproved: true, // Auto-approved since added by hospital admin
+          specialization: doctorDetails.specialization
+        };
+        
+        // Add to mock users (would be DB in real app)
+        mockUsers.push(newDoctor);
+        
+        toast({
+          title: "Doctor added successfully",
+          description: `${newDoctor.name} has been added to your hospital staff`,
+        });
+        
+        setLoading(false);
+        resolve(true);
+      }, 1500);
+    });
+  };
+
   return (
     <AuthContext.Provider 
       value={{ 
@@ -162,7 +309,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         login, 
         logout, 
         register,
-        isAuthenticated: !!user 
+        isAuthenticated: !!user,
+        updateUserProfile,
+        registerHospitalDoctor
       }}
     >
       {children}

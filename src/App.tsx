@@ -12,6 +12,7 @@ import DashboardLayout from "./components/dashboard/DashboardLayout";
 import Dashboard from "./pages/dashboard/Dashboard";
 import LabDashboard from "./pages/dashboard/LabDashboard";
 import PharmacyDashboard from "./pages/dashboard/PharmacyDashboard";
+import HospitalDashboard from "./pages/dashboard/HospitalDashboard";
 import NotFound from "./pages/NotFound";
 import MedicalRecords from "./pages/dashboard/MedicalRecords";
 import FindDoctors from "./pages/dashboard/FindDoctors";
@@ -25,6 +26,8 @@ import Inventory from "./pages/dashboard/Inventory";
 import PendingApprovals from "./pages/dashboard/PendingApprovals";
 import AllUsers from "./pages/dashboard/AllUsers";
 import Settings from "./pages/dashboard/Settings";
+import Index from "./pages/Index";
+import ManageHospitalDoctors from "./pages/dashboard/ManageHospitalDoctors";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -44,7 +47,7 @@ const App = () => (
         <BrowserRouter>
           <Routes>
             {/* Public Routes */}
-            <Route path="/" element={<Navigate to="/login" replace />} />
+            <Route path="/" element={<Index />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/pending-approval" element={<PendingApproval />} />
@@ -54,6 +57,7 @@ const App = () => (
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/lab-dashboard" element={<LabDashboard />} />
               <Route path="/pharmacy-dashboard" element={<PharmacyDashboard />} />
+              <Route path="/hospital-dashboard" element={<HospitalDashboard />} />
               <Route path="/records" element={<MedicalRecords />} />
               <Route path="/doctors" element={<FindDoctors />} />
               <Route path="/appointments" element={<Appointments />} />
@@ -66,6 +70,7 @@ const App = () => (
               <Route path="/approvals" element={<PendingApprovals />} />
               <Route path="/users" element={<AllUsers />} />
               <Route path="/settings" element={<Settings />} />
+              <Route path="/manage-doctors" element={<ManageHospitalDoctors />} />
             </Route>
             
             {/* 404 Page */}

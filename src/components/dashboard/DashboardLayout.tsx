@@ -31,12 +31,13 @@ const DashboardLayout = () => {
     // Role-based path restrictions
     const patientOnlyPaths = ['/records', '/doctors'];
     const doctorOnlyPaths = ['/patients', '/prescriptions'];
+    const hospitalOnlyPaths = ['/hospital-dashboard', '/manage-doctors'];
     const labOnlyPaths = ['/test-requests', '/reports', '/lab-dashboard'];
     const pharmacyOnlyPaths = ['/inventory', '/pharmacy-dashboard'];
     const adminOnlyPaths = ['/approvals', '/users', '/settings'];
     
     // Enforce base dashboard access
-    if (pathname === "/dashboard" && !(user.role === "patient" || user.role === "doctor" || user.role === "admin")) {
+    if (pathname === "/dashboard" && !(user.role === "patient" || user.role === "doctor" || user.role === "admin" || user.role === "hospital_doctor")) {
       toast({
         title: "Access Denied",
         description: "You don't have permission to access this dashboard.",
@@ -66,8 +67,18 @@ const DashboardLayout = () => {
       return;
     }
     
+    if (pathname === "/hospital-dashboard" && user.role !== "hospital") {
+      toast({
+        title: "Access Denied",
+        description: "You don't have permission to access the hospital dashboard.",
+        variant: "destructive",
+      });
+      redirectToRoleDashboard(user.role);
+      return;
+    }
+    
     // Check feature-specific paths
-    if (user.role !== 'patient' && patientOnlyPaths.some(path => pathname.startsWith(path))) {
+    if ((user.role !== 'patient') && patientOnlyPaths.some(path => pathname.startsWith(path))) {
       toast({
         title: "Access Denied",
         description: "You don't have permission to access this page.",
@@ -76,7 +87,16 @@ const DashboardLayout = () => {
       
       redirectToRoleDashboard(user.role);
       return;
-    } else if (user.role !== 'doctor' && doctorOnlyPaths.some(path => pathname.startsWith(path))) {
+    } else if ((user.role !== 'doctor' && user.role !== 'hospital_doctor') && doctorOnlyPaths.some(path => pathname.startsWith(path))) {
+      toast({
+        title: "Access Denied",
+        description: "You don't have permission to access this page.",
+        variant: "destructive",
+      });
+      
+      redirectToRoleDashboard(user.role);
+      return;
+    } else if (user.role !== 'hospital' && hospitalOnlyPaths.some(path => pathname.startsWith(path))) {
       toast({
         title: "Access Denied",
         description: "You don't have permission to access this page.",
@@ -122,7 +142,9 @@ const DashboardLayout = () => {
       navigate("/lab-dashboard", { replace: true });
     } else if (role === "pharmacy") {
       navigate("/pharmacy-dashboard", { replace: true });
-    } else if (role === "doctor" || role === "patient" || role === "admin") {
+    } else if (role === "hospital") {
+      navigate("/hospital-dashboard", { replace: true });
+    } else if (role === "doctor" || role === "patient" || role === "admin" || role === "hospital_doctor") {
       navigate("/dashboard", { replace: true });
     } else {
       // Fallback
