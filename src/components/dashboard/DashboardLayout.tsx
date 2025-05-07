@@ -31,16 +31,22 @@ const DashboardLayout = () => {
     // Role-based path restrictions
     const patientOnlyPaths = ['/records', '/doctors'];
     const doctorOnlyPaths = ['/patients', '/prescriptions'];
-    const hospitalOnlyPaths = ['/hospital-dashboard', '/manage-doctors'];
-    const labOnlyPaths = ['/test-requests', '/reports', '/lab-dashboard'];
-    const pharmacyOnlyPaths = ['/inventory', '/pharmacy-dashboard'];
+    const hospitalOnlyPaths = ['/manage-doctors'];
+    const labOnlyPaths = ['/test-requests', '/reports'];
+    const pharmacyOnlyPaths = ['/inventory'];
     const adminOnlyPaths = ['/approvals', '/users', '/settings'];
     
-    // Enforce base dashboard access
+    // Check dashboard-specific paths separately from feature-specific paths
     if (pathname === "/dashboard" && !(user.role === "patient" || user.role === "doctor" || user.role === "admin" || user.role === "hospital_doctor")) {
+      redirectToRoleDashboard(user.role);
+      return;
+    }
+    
+    // For role-specific dashboard paths, only check if accessing a different role's dashboard
+    if (pathname === "/hospital-dashboard" && user.role !== "hospital") {
       toast({
         title: "Access Denied",
-        description: "You don't have permission to access this dashboard.",
+        description: "You don't have permission to access the hospital dashboard.",
         variant: "destructive",
       });
       redirectToRoleDashboard(user.role);
@@ -61,16 +67,6 @@ const DashboardLayout = () => {
       toast({
         title: "Access Denied",
         description: "You don't have permission to access the pharmacy dashboard.",
-        variant: "destructive",
-      });
-      redirectToRoleDashboard(user.role);
-      return;
-    }
-    
-    if (pathname === "/hospital-dashboard" && user.role !== "hospital") {
-      toast({
-        title: "Access Denied",
-        description: "You don't have permission to access the hospital dashboard.",
         variant: "destructive",
       });
       redirectToRoleDashboard(user.role);

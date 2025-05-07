@@ -21,9 +21,10 @@ import {
   TableRow 
 } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import AddInventoryItemModal from "@/components/pharmacy/AddInventoryItemModal";
 
 // Mock inventory data
-const inventoryItems = [
+const initialInventoryItems = [
   { id: "MED001", name: "Amoxicillin", category: "Antibiotics", stock: 120, threshold: 50, expiry: "2026-05-15" },
   { id: "MED002", name: "Lisinopril", category: "Cardiovascular", stock: 85, threshold: 40, expiry: "2026-08-22" },
   { id: "MED003", name: "Atorvastatin", category: "Cardiovascular", stock: 15, threshold: 25, expiry: "2025-12-05" },
@@ -33,12 +34,14 @@ const inventoryItems = [
   { id: "MED007", name: "Cetirizine", category: "Allergy", stock: 18, threshold: 25, expiry: "2026-07-22" }
 ];
 
-// Calculate low stock items
-const lowStockItems = inventoryItems.filter(item => item.stock < item.threshold);
-
 const Inventory = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
+  const [inventoryItems, setInventoryItems] = useState(initialInventoryItems);
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  
+  // Calculate low stock items
+  const lowStockItems = inventoryItems.filter(item => item.stock < item.threshold);
   
   // Filter inventory items based on search and category
   const filteredItems = inventoryItems.filter(item => {
@@ -53,6 +56,11 @@ const Inventory = () => {
   // Extract unique categories
   const categories = [...new Set(inventoryItems.map(item => item.category))];
   
+  // Handle adding new inventory item
+  const handleAddItem = (newItem: any) => {
+    setInventoryItems(prevItems => [...prevItems, newItem]);
+  };
+  
   return (
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
@@ -65,7 +73,7 @@ const Inventory = () => {
             <FileText className="mr-2 h-4 w-4" />
             Export
           </Button>
-          <Button>
+          <Button onClick={() => setIsAddModalOpen(true)}>
             <Plus className="mr-2 h-4 w-4" />
             Add New Item
           </Button>
@@ -238,6 +246,13 @@ const Inventory = () => {
           </Card>
         </TabsContent>
       </Tabs>
+      
+      {/* Add Inventory Item Modal */}
+      <AddInventoryItemModal 
+        isOpen={isAddModalOpen} 
+        onClose={() => setIsAddModalOpen(false)} 
+        onAddItem={handleAddItem} 
+      />
     </div>
   );
 };
