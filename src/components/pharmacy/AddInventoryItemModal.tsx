@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/components/ui/use-toast";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface AddInventoryItemModalProps {
   isOpen: boolean;
@@ -22,6 +23,7 @@ const AddInventoryItemModal = ({ isOpen, onClose, onAddItem }: AddInventoryItemM
     expiry: ""
   });
   
+  const isMobile = useIsMobile();
   const categories = ["Antibiotics", "Cardiovascular", "Diabetes", "Respiratory", "Pain Relief", "Allergy"];
   
   const handleChange = (field: string, value: string) => {
@@ -77,34 +79,35 @@ const AddInventoryItemModal = ({ isOpen, onClose, onAddItem }: AddInventoryItemM
   
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[500px]">
-        <DialogHeader>
-          <DialogTitle>Add New Inventory Item</DialogTitle>
-          <DialogDescription>
+      <DialogContent className={isMobile ? "px-3 py-4 sm:max-w-[95%] rounded-xl w-[95%] max-h-[90vh] overflow-y-auto" : "sm:max-w-[500px]"}>
+        <DialogHeader className={isMobile ? "space-y-1" : ""}>
+          <DialogTitle className={isMobile ? "text-lg" : ""}>Add New Inventory Item</DialogTitle>
+          <DialogDescription className={isMobile ? "text-xs" : ""}>
             Enter the details for the new medication or supply item.
           </DialogDescription>
         </DialogHeader>
         
-        <form onSubmit={handleSubmit} className="space-y-4 py-4">
-          <div className="grid grid-cols-1 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="name">Medication Name</Label>
+        <form onSubmit={handleSubmit} className={`space-y-4 ${isMobile ? "py-2" : "py-4"}`}>
+          <div className="grid grid-cols-1 gap-3">
+            <div className="space-y-1">
+              <Label htmlFor="name" className={isMobile ? "text-sm" : ""}>Medication Name</Label>
               <Input
                 id="name"
                 value={newItem.name}
                 onChange={(e) => handleChange("name", e.target.value)}
                 placeholder="Enter medication name"
+                className={isMobile ? "h-9 text-sm" : ""}
                 required
               />
             </div>
             
-            <div className="space-y-2">
-              <Label htmlFor="category">Category</Label>
+            <div className="space-y-1">
+              <Label htmlFor="category" className={isMobile ? "text-sm" : ""}>Category</Label>
               <Select value={newItem.category} onValueChange={(value) => handleChange("category", value)}>
-                <SelectTrigger>
+                <SelectTrigger className={isMobile ? "h-9 text-sm" : ""}>
                   <SelectValue placeholder="Select a category" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className={isMobile ? "text-sm" : ""}>
                   {categories.map(category => (
                     <SelectItem key={category} value={category}>{category}</SelectItem>
                   ))}
@@ -112,49 +115,64 @@ const AddInventoryItemModal = ({ isOpen, onClose, onAddItem }: AddInventoryItemM
               </Select>
             </div>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="stock">Current Stock</Label>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <Label htmlFor="stock" className={isMobile ? "text-sm" : ""}>Current Stock</Label>
                 <Input
                   id="stock"
                   type="number"
                   value={newItem.stock}
                   onChange={(e) => handleChange("stock", e.target.value)}
                   placeholder="Enter quantity"
+                  className={isMobile ? "h-9 text-sm" : ""}
                   min="0"
                   required
                 />
               </div>
               
-              <div className="space-y-2">
-                <Label htmlFor="threshold">Threshold Level</Label>
+              <div className="space-y-1">
+                <Label htmlFor="threshold" className={isMobile ? "text-sm" : ""}>Threshold Level</Label>
                 <Input
                   id="threshold"
                   type="number"
                   value={newItem.threshold}
                   onChange={(e) => handleChange("threshold", e.target.value)}
                   placeholder="Min stock level"
+                  className={isMobile ? "h-9 text-sm" : ""}
                   min="0"
                   required
                 />
               </div>
             </div>
             
-            <div className="space-y-2">
-              <Label htmlFor="expiry">Expiry Date</Label>
+            <div className="space-y-1">
+              <Label htmlFor="expiry" className={isMobile ? "text-sm" : ""}>Expiry Date</Label>
               <Input
                 id="expiry"
                 type="date"
                 value={newItem.expiry}
                 onChange={(e) => handleChange("expiry", e.target.value)}
+                className={isMobile ? "h-9 text-sm" : ""}
                 required
               />
             </div>
           </div>
           
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
-            <Button type="submit">Add Item</Button>
+          <DialogFooter className={isMobile ? "gap-2 flex-col sm:flex-col" : ""}>
+            <Button 
+              type="button" 
+              variant="outline" 
+              onClick={onClose}
+              className={isMobile ? "h-9 text-sm w-full" : ""}
+            >
+              Cancel
+            </Button>
+            <Button 
+              type="submit"
+              className={isMobile ? "h-9 text-sm w-full" : ""}
+            >
+              Add Item
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

@@ -6,7 +6,6 @@ import PatientDashboard from "./PatientDashboard";
 import DoctorDashboard from "./DoctorDashboard";
 import AdminDashboard from "./AdminDashboard";
 import { PlaceholderDashboard } from "./PlaceholderDashboard";
-import { toast } from "@/components/ui/use-toast";
 
 const Dashboard = () => {
   const { user, loading } = useAuth();

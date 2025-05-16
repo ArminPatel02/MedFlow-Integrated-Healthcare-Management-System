@@ -1,14 +1,24 @@
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Outlet, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import Sidebar from "@/components/dashboard/Sidebar";
 import { toast } from "@/components/ui/use-toast";
+import { useIsMobile } from "@/hooks/use-mobile";
+import {
+  Sheet,
+  SheetContent,
+  SheetTrigger
+} from "@/components/ui/sheet";
+import { Menu } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 const DashboardLayout = () => {
   const { user, isAuthenticated, loading } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   
   useEffect(() => {
     if (!user) return;
@@ -164,6 +174,35 @@ const DashboardLayout = () => {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
+  // Mobile layout with slide-out sidebar
+  if (isMobile) {
+    return (
+      <div className="flex min-h-screen w-full bg-background">
+        <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
+          <SheetContent side="left" className="p-0 w-[80%] max-w-[280px] border-r">
+            <Sidebar className="h-full w-full border-none" />
+          </SheetContent>
+        </Sheet>
+        
+        <main className="flex-grow flex flex-col">
+          <div className="flex items-center p-4 border-b">
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon" onClick={() => setSidebarOpen(true)}>
+                <Menu size={24} />
+                <span className="sr-only">Open menu</span>
+              </Button>
+            </SheetTrigger>
+            <h1 className="text-xl font-bold ml-3 text-healthcare-primary">MedFlowSecure</h1>
+          </div>
+          <div className="flex-grow p-4 overflow-y-auto">
+            <Outlet />
+          </div>
+        </main>
+      </div>
+    );
+  }
+  
+  // Desktop layout
   return (
     <div className="flex min-h-screen w-full">
       <Sidebar />
