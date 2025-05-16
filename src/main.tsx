@@ -6,10 +6,10 @@ import './index.css'
 // Define a function to handle viewport issues on mobile
 function setViewportMetaTag() {
   // Create a meta viewport tag or update existing one
-  let viewport = document.querySelector('meta[name="viewport"]');
+  let viewport = document.querySelector('meta[name="viewport"]') as HTMLMetaElement | null;
   if (!viewport) {
     viewport = document.createElement('meta');
-    viewport.name = 'viewport';
+    viewport.setAttribute('name', 'viewport');
     document.head.appendChild(viewport);
   }
   // Set content with proper mobile viewport settings
@@ -17,8 +17,8 @@ function setViewportMetaTag() {
   
   // Add status bar color for iOS
   const statusBarMeta = document.createElement('meta');
-  statusBarMeta.name = 'apple-mobile-web-app-status-bar-style';
-  statusBarMeta.content = 'black-translucent';
+  statusBarMeta.setAttribute('name', 'apple-mobile-web-app-status-bar-style');
+  statusBarMeta.setAttribute('content', 'black-translucent');
   document.head.appendChild(statusBarMeta);
 }
 
