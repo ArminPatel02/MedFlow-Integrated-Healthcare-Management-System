@@ -16,6 +16,9 @@ const config: CapacitorConfig = {
       showSpinner: true,
       spinnerColor: "#8B5CF6"
     }
+  },
+  android: {
+    javaVersion: "22" // Updated from default JDK 17 to JDK 22
   }
 };
 
