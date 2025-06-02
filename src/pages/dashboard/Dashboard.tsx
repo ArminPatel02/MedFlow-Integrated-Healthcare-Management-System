@@ -28,6 +28,11 @@ const Dashboard = () => {
     return <Navigate to="/login" />;
   }
 
+  // Check if user is approved (except for patients who are auto-approved)
+  if (user.role !== "patient" && user.isApproved === false) {
+    return <Navigate to="/pending-approval" />;
+  }
+
   // Redirect to specific dashboards based on role
   useEffect(() => {
     if (!user) return;

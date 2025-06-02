@@ -5,21 +5,20 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/components/ui/use-toast";
 
 const LabRegistrationForm = () => {
   const { register } = useAuth();
   const [formData, setFormData] = useState({
-    name: "",
+    labName: "",
     phone: "",
     email: "",
-    labName: "",
     licenseNumber: "",
     address: "",
+    labType: "",
+    directorName: "",
   });
-  const [documents, setDocuments] = useState<{
-    license?: File;
-  }>({});
   const [isLoading, setIsLoading] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -27,38 +26,25 @@ const LabRegistrationForm = () => {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, files } = e.target;
-    if (files && files.length > 0) {
-      setDocuments((prev) => ({ ...prev, [name]: files[0] }));
-    }
+  const handleSelectChange = (name: string, value: string) => {
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
     
-    // Validate license upload
-    if (!documents.license) {
-      toast({
-        title: "Required document missing",
-        description: "Please upload your laboratory license",
-        variant: "destructive",
-      });
-      setIsLoading(false);
-      return;
-    }
-    
     try {
       await register({
-        name: formData.name,
+        name: formData.labName,
         phone: formData.phone,
-        email: formData.email
+        email: formData.email,
+        address: formData.address
       }, "lab_head");
       
       toast({
         title: "Registration submitted",
-        description: "Your laboratory registration is under review. We'll notify you once approved.",
+        description: "Your laboratory registration is under review.",
       });
     } catch (error) {
       toast({
@@ -74,50 +60,6 @@ const LabRegistrationForm = () => {
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="space-y-4">
-        <h3 className="text-lg font-medium">Owner Information</h3>
-        
-        <div className="space-y-2">
-          <Label htmlFor="name">Owner's Full Name</Label>
-          <Input
-            id="name"
-            name="name"
-            placeholder="Enter owner's full name"
-            value={formData.name}
-            onChange={handleChange}
-            required
-          />
-        </div>
-        
-        <div className="space-y-2">
-          <Label htmlFor="phone">Contact Phone</Label>
-          <Input
-            id="phone"
-            name="phone"
-            type="tel"
-            placeholder="Enter contact phone number"
-            value={formData.phone}
-            onChange={handleChange}
-            required
-          />
-        </div>
-        
-        <div className="space-y-2">
-          <Label htmlFor="email">Contact Email</Label>
-          <Input
-            id="email"
-            name="email"
-            type="email"
-            placeholder="Enter contact email"
-            value={formData.email}
-            onChange={handleChange}
-            required
-          />
-        </div>
-      </div>
-
-      <div className="space-y-4">
-        <h3 className="text-lg font-medium">Laboratory Information</h3>
-        
         <div className="space-y-2">
           <Label htmlFor="labName">Laboratory Name</Label>
           <Input
@@ -131,7 +73,60 @@ const LabRegistrationForm = () => {
         </div>
         
         <div className="space-y-2">
-          <Label htmlFor="licenseNumber">Laboratory License Number</Label>
+          <Label htmlFor="directorName">Director Name</Label>
+          <Input
+            id="directorName"
+            name="directorName"
+            placeholder="Enter director's name"
+            value={formData.directorName}
+            onChange={handleChange}
+            required
+          />
+        </div>
+        
+        <div className="space-y-2">
+          <Label htmlFor="phone">Phone Number</Label>
+          <Input
+            id="phone"
+            name="phone"
+            type="tel"
+            placeholder="Enter phone number"
+            value={formData.phone}
+            onChange={handleChange}
+            required
+          />
+        </div>
+        
+        <div className="space-y-2">
+          <Label htmlFor="email">Email</Label>
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            placeholder="Enter email"
+            value={formData.email}
+            onChange={handleChange}
+            required
+          />
+        </div>
+        
+        <div className="space-y-2">
+          <Label htmlFor="labType">Laboratory Type</Label>
+          <Select onValueChange={(value) => handleSelectChange("labType", value)}>
+            <SelectTrigger>
+              <SelectValue placeholder="Select laboratory type" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="pathology">Pathology Lab</SelectItem>
+              <SelectItem value="radiology">Radiology Center</SelectItem>
+              <SelectItem value="clinical">Clinical Laboratory</SelectItem>
+              <SelectItem value="diagnostic">Diagnostic Center</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        
+        <div className="space-y-2">
+          <Label htmlFor="licenseNumber">License Number</Label>
           <Input
             id="licenseNumber"
             name="licenseNumber"
@@ -143,43 +138,24 @@ const LabRegistrationForm = () => {
         </div>
         
         <div className="space-y-2">
-          <Label htmlFor="address">Laboratory Address</Label>
+          <Label htmlFor="address">Address</Label>
           <Textarea
             id="address"
             name="address"
-            placeholder="Enter complete address"
+            placeholder="Enter full address"
             value={formData.address}
             onChange={handleChange}
             required
           />
         </div>
       </div>
-      
-      <div className="space-y-4">
-        <h3 className="text-lg font-medium">Documentation</h3>
-        
-        <div className="space-y-2">
-          <Label htmlFor="license">Laboratory License/Certificate (PDF/Image)</Label>
-          <Input
-            id="license"
-            name="license"
-            type="file"
-            accept=".pdf,.jpg,.jpeg,.png"
-            onChange={handleFileChange}
-            required
-          />
-          <p className="text-sm text-muted-foreground mt-1">
-            Upload your laboratory license or government registration certificate
-          </p>
-        </div>
-      </div>
 
       <Button type="submit" className="w-full" disabled={isLoading}>
-        {isLoading ? "Submitting..." : "Register Laboratory"}
+        {isLoading ? "Submitting..." : "Submit Registration"}
       </Button>
       
       <p className="text-sm text-center text-muted-foreground">
-        After approval, you will be able to add laboratory employees to your account.
+        Your registration will be reviewed by our admin team.
       </p>
     </form>
   );

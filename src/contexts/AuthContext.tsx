@@ -23,6 +23,7 @@ export interface User {
   hospitalId?: string; // For hospital doctors, reference to their hospital
   isApproved?: boolean;
   specialization?: string; // For doctors
+  registrationDate?: string;
 }
 
 export interface RegistrationData {
@@ -50,11 +51,15 @@ interface AuthContextType {
   isAuthenticated: boolean;
   updateUserProfile: (profileData: Partial<User>) => Promise<boolean>;
   registerHospitalDoctor: (doctorDetails: RegistrationData, hospitalId: string) => Promise<boolean>;
+  getAllUsers: () => User[];
+  approveUser: (userId: string) => Promise<boolean>;
+  rejectUser: (userId: string) => Promise<boolean>;
+  getPendingUsers: () => User[];
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-// Mock data for demonstration
+// Mock data for demonstration - expanded with more users and pending approvals
 const mockUsers: User[] = [
   { id: "1", name: "John Doe", phone: "1234567890", role: "patient", universalId: "PT-1001", isApproved: true },
   { id: "2", name: "Dr. Jane Smith", phone: "9876543210", role: "doctor", universalId: "DR-2001", isApproved: true, specialization: "Cardiologist" },
@@ -63,7 +68,12 @@ const mockUsers: User[] = [
   { id: "5", name: "City Pharmacy", phone: "7777777777", role: "pharmacy", universalId: "PH-5001", isApproved: true },
   { id: "6", name: "Admin User", phone: "0000000000", role: "admin", universalId: "AD-6001", isApproved: true },
   { id: "7", name: "Central Hospital", phone: "1111111111", role: "hospital", universalId: "HP-7001", isApproved: true },
-  { id: "8", name: "Dr. Robert Chen", phone: "2222222222", role: "hospital_doctor", hospitalId: "7", universalId: "HD-8001", isApproved: true, specialization: "Neurologist" }
+  { id: "8", name: "Dr. Robert Chen", phone: "2222222222", role: "hospital_doctor", hospitalId: "7", universalId: "HD-8001", isApproved: true, specialization: "Neurologist" },
+  // Pending approvals
+  { id: "9", name: "Dr. Sarah Wilson", phone: "3333333333", role: "doctor", universalId: "DR-2002", isApproved: false, specialization: "Pediatrician", registrationDate: "2024-01-15" },
+  { id: "10", name: "Green Valley Hospital", phone: "4444444444", role: "hospital", universalId: "HP-7002", isApproved: false, registrationDate: "2024-01-16" },
+  { id: "11", name: "Quick Labs", phone: "5555555556", role: "lab_head", universalId: "LB-3002", isApproved: false, registrationDate: "2024-01-17" },
+  { id: "12", name: "HealthCare Pharmacy", phone: "8888888888", role: "pharmacy", universalId: "PH-5002", isApproved: false, registrationDate: "2024-01-18" },
 ];
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
@@ -168,7 +178,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           role,
           universalId,
           isApproved: role === "patient" ? true : false, // Patients auto-approved, others need admin review
-          specialization: userDetails.specialization
+          specialization: userDetails.specialization,
+          registrationDate: new Date().toISOString().split('T')[0]
         };
         
         // Add to mock users (would be DB in real app)
@@ -185,7 +196,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         } else {
           toast({
             title: "Registration submitted",
-            description: "Your account is pending approval",
+            description: "Your account is pending approval. You'll be notified once approved.",
           });
         }
         
@@ -301,6 +312,69 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     });
   };
 
+  const getAllUsers = (): User[] => {
+    return mockUsers;
+  };
+
+  const getPendingUsers = (): User[] => {
+    return mockUsers.filter(user => user.isApproved === false);
+  };
+
+  const approveUser = async (userId: string): Promise<boolean> => {
+    setLoading(true);
+    
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        const userIndex = mockUsers.findIndex(u => u.id === userId);
+        if (userIndex !== -1) {
+          mockUsers[userIndex].isApproved = true;
+          toast({
+            title: "User approved",
+            description: `${mockUsers[userIndex].name} has been approved successfully`,
+          });
+          setLoading(false);
+          resolve(true);
+        } else {
+          toast({
+            title: "Approval failed",
+            description: "User not found",
+            variant: "destructive",
+          });
+          setLoading(false);
+          resolve(false);
+        }
+      }, 500);
+    });
+  };
+
+  const rejectUser = async (userId: string): Promise<boolean> => {
+    setLoading(true);
+    
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        const userIndex = mockUsers.findIndex(u => u.id === userId);
+        if (userIndex !== -1) {
+          const userName = mockUsers[userIndex].name;
+          mockUsers.splice(userIndex, 1); // Remove rejected user
+          toast({
+            title: "User rejected",
+            description: `${userName}'s registration has been rejected`,
+          });
+          setLoading(false);
+          resolve(true);
+        } else {
+          toast({
+            title: "Rejection failed",
+            description: "User not found",
+            variant: "destructive",
+          });
+          setLoading(false);
+          resolve(false);
+        }
+      }, 500);
+    });
+  };
+
   return (
     <AuthContext.Provider 
       value={{ 
@@ -311,7 +385,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         register,
         isAuthenticated: !!user,
         updateUserProfile,
-        registerHospitalDoctor
+        registerHospitalDoctor,
+        getAllUsers,
+        approveUser,
+        rejectUser,
+        getPendingUsers
       }}
     >
       {children}

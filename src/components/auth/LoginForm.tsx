@@ -134,9 +134,17 @@ const LoginForm = () => {
         )}
       </CardContent>
       <CardFooter className="justify-center">
-        <p className="text-sm text-muted-foreground">
-          For demo, use phone: 1234567890 (patient), 9876543210 (doctor), etc.
-        </p>
+        <div className="text-sm text-muted-foreground text-center">
+          <p className="mb-2">Demo credentials:</p>
+          <div className="space-y-1">
+            <p><strong>Patient:</strong> 1234567890</p>
+            <p><strong>Doctor:</strong> 9876543210</p>
+            <p><strong>Admin:</strong> 0000000000</p>
+            <p><strong>Hospital:</strong> 1111111111</p>
+            <p><strong>Lab:</strong> 5555555555</p>
+            <p><strong>Pharmacy:</strong> 7777777777</p>
+          </div>
+        </div>
       </CardFooter>
     </Card>
   );

@@ -5,22 +5,21 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/components/ui/use-toast";
 
 const HospitalRegistrationForm = () => {
   const { register } = useAuth();
   const [formData, setFormData] = useState({
-    name: "",
+    hospitalName: "",
     phone: "",
     email: "",
-    hospitalName: "",
     licenseNumber: "",
     address: "",
-    contactPerson: "",
+    hospitalType: "",
+    bedCount: "",
+    adminName: "",
   });
-  const [documents, setDocuments] = useState<{
-    license?: File;
-  }>({});
   const [isLoading, setIsLoading] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -28,39 +27,25 @@ const HospitalRegistrationForm = () => {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, files } = e.target;
-    if (files && files.length > 0) {
-      setDocuments((prev) => ({ ...prev, [name]: files[0] }));
-    }
+  const handleSelectChange = (name: string, value: string) => {
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
     
-    // Validate license upload
-    if (!documents.license) {
-      toast({
-        title: "Required document missing",
-        description: "Please upload your hospital/clinic license or registration",
-        variant: "destructive",
-      });
-      setIsLoading(false);
-      return;
-    }
-    
     try {
       await register({
-        name: formData.contactPerson || formData.name,
+        name: formData.hospitalName,
         phone: formData.phone,
         email: formData.email,
-        hospitalName: formData.hospitalName
+        address: formData.address
       }, "hospital");
       
       toast({
         title: "Registration submitted",
-        description: "Your hospital registration is under review. We'll notify you once approved.",
+        description: "Your hospital registration is under review.",
       });
     } catch (error) {
       toast({
@@ -76,14 +61,12 @@ const HospitalRegistrationForm = () => {
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="space-y-4">
-        <h3 className="text-lg font-medium">Hospital/Clinic Information</h3>
-        
         <div className="space-y-2">
-          <Label htmlFor="hospitalName">Hospital/Clinic Name</Label>
+          <Label htmlFor="hospitalName">Hospital Name</Label>
           <Input
             id="hospitalName"
             name="hospitalName"
-            placeholder="Enter hospital or clinic name"
+            placeholder="Enter hospital name"
             value={formData.hospitalName}
             onChange={handleChange}
             required
@@ -91,52 +74,24 @@ const HospitalRegistrationForm = () => {
         </div>
         
         <div className="space-y-2">
-          <Label htmlFor="licenseNumber">Registration/License Number</Label>
+          <Label htmlFor="adminName">Administrator Name</Label>
           <Input
-            id="licenseNumber"
-            name="licenseNumber"
-            placeholder="Enter registration or license number"
-            value={formData.licenseNumber}
+            id="adminName"
+            name="adminName"
+            placeholder="Enter administrator's name"
+            value={formData.adminName}
             onChange={handleChange}
             required
           />
         </div>
         
         <div className="space-y-2">
-          <Label htmlFor="address">Complete Address</Label>
-          <Textarea
-            id="address"
-            name="address"
-            placeholder="Enter complete hospital/clinic address"
-            value={formData.address}
-            onChange={handleChange}
-            required
-          />
-        </div>
-      </div>
-
-      <div className="space-y-4">
-        <h3 className="text-lg font-medium">Administrator Information</h3>
-        
-        <div className="space-y-2">
-          <Label htmlFor="contactPerson">Administrator Name</Label>
-          <Input
-            id="contactPerson"
-            name="contactPerson"
-            placeholder="Enter administrator's full name"
-            value={formData.contactPerson}
-            onChange={handleChange}
-            required
-          />
-        </div>
-        
-        <div className="space-y-2">
-          <Label htmlFor="phone">Contact Phone</Label>
+          <Label htmlFor="phone">Phone Number</Label>
           <Input
             id="phone"
             name="phone"
             type="tel"
-            placeholder="Enter contact phone number"
+            placeholder="Enter phone number"
             value={formData.phone}
             onChange={handleChange}
             required
@@ -144,44 +99,77 @@ const HospitalRegistrationForm = () => {
         </div>
         
         <div className="space-y-2">
-          <Label htmlFor="email">Contact Email</Label>
+          <Label htmlFor="email">Email</Label>
           <Input
             id="email"
             name="email"
             type="email"
-            placeholder="Enter contact email"
+            placeholder="Enter email"
             value={formData.email}
             onChange={handleChange}
             required
           />
         </div>
-      </div>
-      
-      <div className="space-y-4">
-        <h3 className="text-lg font-medium">Documentation</h3>
         
         <div className="space-y-2">
-          <Label htmlFor="license">Hospital/Clinic License (PDF/Image)</Label>
+          <Label htmlFor="hospitalType">Hospital Type</Label>
+          <Select onValueChange={(value) => handleSelectChange("hospitalType", value)}>
+            <SelectTrigger>
+              <SelectValue placeholder="Select hospital type" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="general">General Hospital</SelectItem>
+              <SelectItem value="specialty">Specialty Hospital</SelectItem>
+              <SelectItem value="teaching">Teaching Hospital</SelectItem>
+              <SelectItem value="clinic">Clinic</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        
+        <div className="space-y-2">
+          <Label htmlFor="bedCount">Number of Beds</Label>
           <Input
-            id="license"
-            name="license"
-            type="file"
-            accept=".pdf,.jpg,.jpeg,.png"
-            onChange={handleFileChange}
+            id="bedCount"
+            name="bedCount"
+            type="number"
+            placeholder="Enter number of beds"
+            value={formData.bedCount}
+            onChange={handleChange}
             required
           />
-          <p className="text-sm text-muted-foreground mt-1">
-            Upload your hospital/clinic registration certificate
-          </p>
+        </div>
+        
+        <div className="space-y-2">
+          <Label htmlFor="licenseNumber">Hospital License Number</Label>
+          <Input
+            id="licenseNumber"
+            name="licenseNumber"
+            placeholder="Enter license number"
+            value={formData.licenseNumber}
+            onChange={handleChange}
+            required
+          />
+        </div>
+        
+        <div className="space-y-2">
+          <Label htmlFor="address">Address</Label>
+          <Textarea
+            id="address"
+            name="address"
+            placeholder="Enter full hospital address"
+            value={formData.address}
+            onChange={handleChange}
+            required
+          />
         </div>
       </div>
 
       <Button type="submit" className="w-full" disabled={isLoading}>
-        {isLoading ? "Submitting..." : "Register Hospital/Clinic"}
+        {isLoading ? "Submitting..." : "Submit Registration"}
       </Button>
       
       <p className="text-sm text-center text-muted-foreground">
-        After approval, you will be able to add doctors to your hospital account.
+        Your registration will be reviewed by our admin team.
       </p>
     </form>
   );
