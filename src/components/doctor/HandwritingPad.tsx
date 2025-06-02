@@ -1,15 +1,42 @@
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Pen, FileDown, RefreshCw, FileText } from "lucide-react";
+import { toast } from "@/components/ui/use-toast";
+
+interface PrescriptionData {
+  medicationName: string;
+  dosage: string;
+  frequency: string;
+  duration: string;
+  durationUnit: string;
+  instructions: string;
+}
 
 const HandwritingPad = ({ onSave }: { onSave?: (dataUrl: string) => void }) => {
   const [isDrawing, setIsDrawing] = useState(false);
   const [mode, setMode] = useState<"handwriting" | "structured">("handwriting");
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [structuredText, setStructuredText] = useState('');
+  const [prescriptionData, setPrescriptionData] = useState<PrescriptionData>({
+    medicationName: '',
+    dosage: '',
+    frequency: 'once-daily',
+    duration: '',
+    durationUnit: 'days',
+    instructions: ''
+  });
+
+  useEffect(() => {
+    if (canvasRef.current) {
+      initializeCanvas(canvasRef.current);
+    }
+  }, [mode]);
 
   const startDrawing = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
@@ -21,16 +48,15 @@ const HandwritingPad = ({ onSave }: { onSave?: (dataUrl: string) => void }) => {
     setIsDrawing(true);
     
     if ('touches' in e) {
-      // Touch event
-      context.beginPath();
+      e.preventDefault();
       const touch = e.touches[0];
       const rect = canvas.getBoundingClientRect();
+      context.beginPath();
       context.moveTo(
         touch.clientX - rect.left,
         touch.clientY - rect.top
       );
     } else {
-      // Mouse event
       context.beginPath();
       context.moveTo(
         e.nativeEvent.offsetX,
@@ -49,7 +75,7 @@ const HandwritingPad = ({ onSave }: { onSave?: (dataUrl: string) => void }) => {
     if (!context) return;
     
     if ('touches' in e) {
-      // Touch event
+      e.preventDefault();
       const touch = e.touches[0];
       const rect = canvas.getBoundingClientRect();
       context.lineTo(
@@ -57,7 +83,6 @@ const HandwritingPad = ({ onSave }: { onSave?: (dataUrl: string) => void }) => {
         touch.clientY - rect.top
       );
     } else {
-      // Mouse event
       context.lineTo(
         e.nativeEvent.offsetX,
         e.nativeEvent.offsetY
@@ -81,6 +106,17 @@ const HandwritingPad = ({ onSave }: { onSave?: (dataUrl: string) => void }) => {
     context.clearRect(0, 0, canvas.width, canvas.height);
   };
 
+  const clearStructuredForm = () => {
+    setPrescriptionData({
+      medicationName: '',
+      dosage: '',
+      frequency: 'once-daily',
+      duration: '',
+      durationUnit: 'days',
+      instructions: ''
+    });
+  };
+
   const saveCanvas = () => {
     if (mode === "handwriting") {
       const canvas = canvasRef.current;
@@ -90,15 +126,77 @@ const HandwritingPad = ({ onSave }: { onSave?: (dataUrl: string) => void }) => {
       if (onSave) {
         onSave(dataUrl);
       }
+      
+      toast({
+        title: "Prescription Saved",
+        description: "Handwritten prescription has been saved successfully.",
+      });
     } else {
-      // Process structured text
-      if (onSave && structuredText) {
-        onSave(structuredText);
+      // Validate structured form
+      if (!prescriptionData.medicationName.trim()) {
+        toast({
+          title: "Validation Error",
+          description: "Please enter medication name.",
+          variant: "destructive",
+        });
+        return;
       }
+
+      // Format structured prescription
+      const formattedPrescription = `
+Medication: ${prescriptionData.medicationName}
+Dosage: ${prescriptionData.dosage}
+Frequency: ${prescriptionData.frequency.replace('-', ' ')}
+Duration: ${prescriptionData.duration} ${prescriptionData.durationUnit}
+Instructions: ${prescriptionData.instructions}
+      `.trim();
+
+      if (onSave) {
+        onSave(formattedPrescription);
+      }
+      
+      toast({
+        title: "Prescription Saved",
+        description: "Structured prescription has been saved successfully.",
+      });
     }
   };
 
-  const initializeCanvas = (canvas: HTMLCanvasElement | null) => {
+  const downloadPrescription = () => {
+    if (mode === "handwriting") {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      
+      const dataUrl = canvas.toDataURL("image/png");
+      const link = document.createElement('a');
+      link.download = 'prescription-handwritten.png';
+      link.href = dataUrl;
+      link.click();
+    } else {
+      const formattedPrescription = `
+Medication: ${prescriptionData.medicationName}
+Dosage: ${prescriptionData.dosage}
+Frequency: ${prescriptionData.frequency.replace('-', ' ')}
+Duration: ${prescriptionData.duration} ${prescriptionData.durationUnit}
+Instructions: ${prescriptionData.instructions}
+      `.trim();
+
+      const blob = new Blob([formattedPrescription], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.download = 'prescription-structured.txt';
+      link.href = url;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+    
+    toast({
+      title: "Download Started",
+      description: "Prescription download has started.",
+    });
+  };
+
+  const initializeCanvas = (canvas: HTMLCanvasElement) => {
     if (!canvas) return;
     
     const context = canvas.getContext("2d");
@@ -107,11 +205,24 @@ const HandwritingPad = ({ onSave }: { onSave?: (dataUrl: string) => void }) => {
     // Set canvas properties
     context.lineWidth = 2;
     context.lineCap = "round";
-    context.strokeStyle = "black";
+    context.strokeStyle = "#000000";
+    context.lineJoin = "round";
     
     // Set canvas size
-    canvas.width = canvas.offsetWidth;
-    canvas.height = canvas.offsetHeight;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width;
+    canvas.height = rect.height;
+    
+    // Fill with white background
+    context.fillStyle = "#ffffff";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+  };
+
+  const updatePrescriptionData = (field: keyof PrescriptionData, value: string) => {
+    setPrescriptionData(prev => ({
+      ...prev,
+      [field]: value
+    }));
   };
 
   return (
@@ -135,11 +246,9 @@ const HandwritingPad = ({ onSave }: { onSave?: (dataUrl: string) => void }) => {
           <TabsContent value="handwriting" className="mt-6">
             <div className="border rounded-lg overflow-hidden bg-white">
               <canvas 
-                ref={(el) => {
-                  canvasRef.current = el;
-                  initializeCanvas(el);
-                }}
+                ref={canvasRef}
                 className="touch-none w-full h-72 cursor-crosshair"
+                style={{ touchAction: 'none' }}
                 onMouseDown={startDrawing}
                 onMouseMove={draw}
                 onMouseUp={stopDrawing}
@@ -157,52 +266,78 @@ const HandwritingPad = ({ onSave }: { onSave?: (dataUrl: string) => void }) => {
           <TabsContent value="structured" className="mt-6">
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-1">Medication Name</label>
-                <input 
+                <Label htmlFor="medication-name">Medication Name *</Label>
+                <Input 
+                  id="medication-name"
                   type="text" 
-                  className="w-full p-2 border rounded"
                   placeholder="e.g., Amoxicillin 500mg"
-                  value={structuredText}
-                  onChange={(e) => setStructuredText(e.target.value)}
+                  value={prescriptionData.medicationName}
+                  onChange={(e) => updatePrescriptionData('medicationName', e.target.value)}
                 />
               </div>
               
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium mb-1">Dosage</label>
-                  <input type="text" className="w-full p-2 border rounded" placeholder="e.g., 1 tablet" />
+                  <Label htmlFor="dosage">Dosage</Label>
+                  <Input 
+                    id="dosage"
+                    type="text" 
+                    placeholder="e.g., 1 tablet"
+                    value={prescriptionData.dosage}
+                    onChange={(e) => updatePrescriptionData('dosage', e.target.value)}
+                  />
                 </div>
                 
                 <div>
-                  <label className="block text-sm font-medium mb-1">Frequency</label>
-                  <select className="w-full p-2 border rounded">
-                    <option>Once daily</option>
-                    <option>Twice daily</option>
-                    <option>Three times daily</option>
-                    <option>Four times daily</option>
-                    <option>As needed</option>
-                  </select>
+                  <Label htmlFor="frequency">Frequency</Label>
+                  <Select value={prescriptionData.frequency} onValueChange={(value) => updatePrescriptionData('frequency', value)}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select frequency" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="once-daily">Once daily</SelectItem>
+                      <SelectItem value="twice-daily">Twice daily</SelectItem>
+                      <SelectItem value="three-times-daily">Three times daily</SelectItem>
+                      <SelectItem value="four-times-daily">Four times daily</SelectItem>
+                      <SelectItem value="as-needed">As needed</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
               
               <div>
-                <label className="block text-sm font-medium mb-1">Duration</label>
+                <Label htmlFor="duration">Duration</Label>
                 <div className="flex gap-2">
-                  <input type="number" className="w-1/3 p-2 border rounded" placeholder="e.g., 7" />
-                  <select className="w-2/3 p-2 border rounded">
-                    <option>Days</option>
-                    <option>Weeks</option>
-                    <option>Months</option>
-                  </select>
+                  <Input 
+                    id="duration"
+                    type="number" 
+                    placeholder="e.g., 7"
+                    value={prescriptionData.duration}
+                    onChange={(e) => updatePrescriptionData('duration', e.target.value)}
+                    className="w-1/3"
+                  />
+                  <Select value={prescriptionData.durationUnit} onValueChange={(value) => updatePrescriptionData('durationUnit', value)}>
+                    <SelectTrigger className="w-2/3">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="days">Days</SelectItem>
+                      <SelectItem value="weeks">Weeks</SelectItem>
+                      <SelectItem value="months">Months</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
               
               <div>
-                <label className="block text-sm font-medium mb-1">Special Instructions</label>
-                <textarea 
-                  className="w-full p-2 border rounded min-h-[80px]"
+                <Label htmlFor="instructions">Special Instructions</Label>
+                <Textarea 
+                  id="instructions"
                   placeholder="e.g., Take with food"
-                ></textarea>
+                  value={prescriptionData.instructions}
+                  onChange={(e) => updatePrescriptionData('instructions', e.target.value)}
+                  className="min-h-[80px]"
+                />
               </div>
             </div>
           </TabsContent>
@@ -210,7 +345,11 @@ const HandwritingPad = ({ onSave }: { onSave?: (dataUrl: string) => void }) => {
       </CardContent>
       <CardFooter className="justify-between border-t p-4">
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={clearCanvas}>
+          <Button 
+            variant="outline" 
+            size="sm" 
+            onClick={mode === "handwriting" ? clearCanvas : clearStructuredForm}
+          >
             <RefreshCw className="h-4 w-4 mr-1" /> Clear
           </Button>
         </div>
@@ -218,7 +357,7 @@ const HandwritingPad = ({ onSave }: { onSave?: (dataUrl: string) => void }) => {
           <Button size="sm" onClick={saveCanvas}>
             <FileText className="h-4 w-4 mr-1" /> Save
           </Button>
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="sm" onClick={downloadPrescription}>
             <FileDown className="h-4 w-4 mr-1" /> Download
           </Button>
         </div>
