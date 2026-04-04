@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Patient {
+  id        String @id @default(uuid())
+  phone     String @unique
+  password  String
+  patientId String
+  createdAt DateTime @default(now())
+}
+
+model Doctor {
+  id        String @id @default(uuid())
+  email     String @unique
+  password  String
+  approved  Boolean @default(false)
+}
+
+model Lab {
+  id        String @id @default(uuid())
+  email     String @unique
+  password  String
+  approved  Boolean @default(false)
+}
+
+model Pharmacy {
+  id        String @id @default(uuid())
+  email     String @unique
+  password  String
+  approved  Boolean @default(false)
+}
+
+model Hospital {
+  id        String @id @default(uuid())
+  email     String @unique
+  password  String
+  approved  Boolean @default(false)
+}
+
+model Admin {
+  id    String @id @default(uuid())
+  email String @unique
+  password String
+}

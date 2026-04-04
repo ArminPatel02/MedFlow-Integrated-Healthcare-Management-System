@@ -29,6 +29,7 @@ import AllUsers from "./pages/dashboard/AllUsers";
 import Settings from "./pages/dashboard/Settings";
 import Index from "./pages/Index";
 import ManageHospitalDoctors from "./pages/dashboard/ManageHospitalDoctors";
+import React from "react";
 
 const queryClient = new QueryClient({
   defaultOptions: {

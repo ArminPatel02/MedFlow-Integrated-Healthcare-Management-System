@@ -5,6 +5,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Calendar, Clock, FileText, User, FileSearch, Package } from "lucide-react";
 import QRCodeSharing from "@/components/patient/QRCodeSharing";
+import React from "react";
 
 // Mock data
 const recentRecords = [
@@ -20,8 +21,37 @@ const upcomingAppointments = [
 
 const PatientDashboard = () => {
   const { user } = useAuth();
+ 
+  const handlePayment = async () => {
+  try {
+    const res = await fetch("http://localhost:5000/api/payment/create-order", {
+      method: "POST"
+    });
 
-  return (
+    const data = await res.json();
+
+    const options = {
+      key: "rzp_test_SVm16R5nXYpWzZ", // 👈 tamaru Razorpay key
+      amount: data.amount,
+      currency: data.currency,
+      order_id: data.id,
+
+      handler: function (response: any) {
+        alert("Payment Successful 🎉");
+        console.log(response);
+      }
+    };
+
+    const rzp = new (window as any).Razorpay(options);
+    rzp.open();
+
+  } catch (err) {
+    console.error(err);
+    alert("Payment failed ❌");
+  }
+};
+
+return (
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between">
         <div>
@@ -32,6 +62,15 @@ const PatientDashboard = () => {
           <div className="bg-healthcare-light p-2 rounded-lg mr-4">
             <p className="text-sm text-healthcare-primary">Patient ID</p>
             <p className="font-medium">{user?.universalId}</p>
+          </div>
+          <div>
+              <h1>Patient Dashboard</h1>
+
+              {/* 🔥 AHI ADD KARVU */}
+              <button onClick={handlePayment}>
+                 Pay Now
+               </button>
+
           </div>
           <Button>Book Appointment</Button>
         </div>
@@ -131,6 +170,7 @@ const PatientDashboard = () => {
                           </div>
                         </div>
                       </div>
+                      
                     ))}
                     <Button variant="outline" className="w-full">View All Records</Button>
                   </div>
