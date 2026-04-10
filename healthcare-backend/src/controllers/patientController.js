@@ -1,15 +1,16 @@
 const prisma = require("../config/prisma");
 
+// ================= CREATE PATIENT =================
 exports.createPatient = async (req, res) => {
   try {
     const { phone, password } = req.body;
 
-    // ✅ check fields
+    // ✅ VALIDATION
     if (!phone || !password) {
       return res.status(400).json({ message: "Phone and password required" });
     }
 
-    // ✅ check duplicate
+    // ✅ CHECK DUPLICATE
     const existing = await prisma.patient.findUnique({
       where: { phone }
     });
@@ -18,16 +19,22 @@ exports.createPatient = async (req, res) => {
       return res.status(400).json({ message: "User already exists" });
     }
 
-    // ✅ create user
+    // ✅ CREATE PATIENT
     const patient = await prisma.patient.create({
       data: {
         phone,
-        password, // 🔥 FIX HERE
-        patientId: "PT-" + Math.floor(1000 + Math.random() * 9000)
+        password,
+        patientId: "PT-" + Date.now().toString().slice(-4) // 🔥 better unique ID
       }
     });
 
-    res.json(patient);
+    // ❌ DO NOT SEND PASSWORD BACK
+    const { password: _, ...safePatient } = patient;
+
+    res.json({
+      message: "Patient registered successfully",
+      user: safePatient
+    });
 
   } catch (err) {
     console.error("REGISTER ERROR:", err);

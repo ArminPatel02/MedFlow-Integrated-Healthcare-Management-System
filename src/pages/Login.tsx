@@ -1,63 +1,69 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import React, { useState } from "react";
 
 const Login = () => {
-  const navigate = useNavigate();
-
-  const [input, setInput] = useState(""); // email OR phone
+  const [input, setInput] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState("patient"); // default role
+  const [role, setRole] = useState("patient");
 
-const handleLogin = async (e: any) => {
-  e.preventDefault();
+  const handleLogin = async (e: any) => {
+    e.preventDefault();
 
-  try {
-    const apiMap: any = {
-      patient: "http://localhost:5000/api/auth/patient-login",
-      doctor: "http://localhost:5000/api/auth/doctor-login",
-      lab_head: "http://localhost:5000/api/auth/lab-login",
-      pharmacy: "http://localhost:5000/api/auth/pharmacy-login",
-      hospital: "http://localhost:5000/api/auth/hospital-login",
-      admin: "http://localhost:5000/api/auth/admin-login"
-    };
+    try {
+      const apiMap: any = {
+        patient: "http://localhost:5000/api/auth/patient-login",
+        doctor: "http://localhost:5000/api/auth/doctor-login",
+        lab_head: "http://localhost:5000/api/auth/lab-login",
+        pharmacy: "http://localhost:5000/api/auth/pharmacy-login",
+        hospital: "http://localhost:5000/api/auth/hospital-login",
+        admin: "http://localhost:5000/api/auth/admin-login"
+      };
 
-    const res = await fetch(apiMap[role], {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(
-        role === "patient"
-          ? { phone: input.trim(), password }
-          : { email: input.trim(), password }
-      )
-    });
+      const res = await fetch(apiMap[role], {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(
+          role === "patient"
+            ? { phone: input.trim(), password }
+            : { email: input.trim(), password }
+        )
+      });
 
-    const data = await res.json();
+      const data = await res.json();
 
-    if (!data.token) {
-      alert("Login failed ❌");
-      return;
+      console.log("LOGIN RESPONSE:", data); // 🔥 DEBUG
+
+      // ❌ HANDLE BACKEND ERRORS PROPERLY
+      if (!res.ok) {
+        alert(data.message || "Login failed ❌");
+        return;
+      }
+
+      // ✅ SAVE TOKEN
+      localStorage.setItem("token", data.token);
+
+      // ✅ SAVE USER (IMPORTANT FIX)
+      localStorage.setItem(
+        "user",
+        JSON.stringify({
+          role: role,
+          isApproved: data.user?.approved ?? true,
+          ...data.user
+        })
+      );
+
+      console.log("USER SAVED:", data.user);
+
+      // 🔥 FORCE REDIRECT (IMPORTANT FIX)
+      window.location.href = "/dashboard";
+
+    } catch (err) {
+      console.error("LOGIN ERROR:", err);
+      alert("Server error ❌");
     }
-
-    localStorage.setItem("token", data.token);
-
-    localStorage.setItem(
-      "user",
-      JSON.stringify({
-        role,
-        isApproved: true,
-        ...data.user
-      })
-    );
-
-    navigate("/dashboard");
-
-  } catch (err) {
-    console.error(err);
-    alert("Server error ❌");
-  }
-};
+  };
 
   return (
     <div className="healthcare-container min-h-screen flex flex-col items-center justify-center py-12">
@@ -72,7 +78,7 @@ const handleLogin = async (e: any) => {
 
         <form onSubmit={handleLogin} className="space-y-4">
 
-          {/* 🔥 ROLE SELECTOR */}
+          {/* ROLE SELECT */}
           <select
             value={role}
             onChange={(e) => setRole(e.target.value)}
@@ -86,27 +92,25 @@ const handleLogin = async (e: any) => {
             <option value="admin">Admin</option>
           </select>
 
-          {/* 🔥 INPUT */}
+          {/* INPUT */}
           <input
             type="text"
-            placeholder="Enter phone or admin email"
+            placeholder={role === "patient" ? "Enter phone" : "Enter email"}
             className="w-full p-2 border rounded"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             required
           />
 
-          {/* 🔒 PASSWORD ONLY FOR ADMIN */}
-          {input === "admin@gmail.com" && (
-            <input
-              type="password"
-              placeholder="Enter password"
-              className="w-full p-2 border rounded"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-          )}
+          {/* PASSWORD */}
+          <input
+            type="password"
+            placeholder="Enter password"
+            className="w-full p-2 border rounded"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
 
           <button
             type="submit"
